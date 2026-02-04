@@ -1,7 +1,7 @@
 # Project State: llms-catalog-generator
 
 **Status:** Active
-**Current Phase:** Phase 1 - Project Foundation (Complete)
+**Current Phase:** Phase 2 - Markdown Extraction (In Progress)
 **Last Updated:** 2026-02-04
 
 ## Project Reference
@@ -10,14 +10,14 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Extractor が抽出した事実を、LLM が読みやすい形に変換する — LLM は編集者であり、事実の創作はしない
 
-**Current focus:** Phase 1 Complete - Ready for Phase 2
+**Current focus:** Phase 2 Plan 01 Complete - IR types and parser ready
 
 ## Progress
 
 | Phase | Status | Started | Completed |
 |-------|--------|---------|-----------|
 | Phase 1: Project Foundation | ✓ Complete | 2026-02-04 | 2026-02-04 |
-| Phase 2: Markdown Extraction | Pending | - | - |
+| Phase 2: Markdown Extraction | In Progress | 2026-02-04 | - |
 | Phase 3: Context Indexing | Pending | - | - |
 | Phase 4: Context Optimization | Pending | - | - |
 | Phase 5: Graceful Degradation | Pending | - | - |
@@ -25,7 +25,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Phase 7: Output Generation | Pending | - | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** ███░░░░░░░░░░░░░░░░░ 3/9 plans (Phase 1: 3/3 ✓)
+**Progress:** ████░░░░░░░░░░░░░░░░ 4/9 plans (Phase 1: 3/3 ✓, Phase 2: 1/? ✓)
 
 ## Phase 1 Plans
 
@@ -34,6 +34,12 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | 01-01: TypeScript Project Initialization | ✓ Complete | 2026-02-04 |
 | 01-02: Configuration & Git Checkout | ✓ Complete | 2026-02-04 |
 | 01-03: CLI Entry Point | ✓ Complete | 2026-02-04 |
+
+## Phase 2 Plans
+
+| Plan | Status | Completed |
+|------|--------|-----------|
+| 02-01: IR Types & Parser Foundation | ✓ Complete | 2026-02-04 |
 
 ## Phase 1 Requirements
 
@@ -56,17 +62,20 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | shallow-clone | fetch + reset for updates | Faster than re-clone | 01-02 |
 | colored-logger | ANSI colors for log levels | Better terminal visibility | 01-03 |
 | tsup-entry | Explicit entry in build script | tsup requires explicit input | 01-03 |
+| zod-discriminated | z.discriminatedUnion for IR nodes | Type-safe node validation | 02-01 |
+| zod-lazy-recursion | z.lazy() for nested structures | Recursive section/content support | 02-01 |
+| fault-isolation | Collect errors in batch parsing | One file failure doesn't stop all | 02-01 |
 
 ## Active Work
 
-**Last completed:** 01-03-PLAN.md - CLI Entry Point
-- Commits: `2a389b1`, `997f545`
-- Files: src/cli.ts, src/commands/generate.ts, src/utils/logger.ts, repos.yaml
+**Last completed:** 02-01-PLAN.md - IR Types & Parser Foundation
+- Commits: `a891dba`, `7531f60`, `86d2e86`
+- Files: src/ir/types.ts, src/ir/schema.ts, src/ir/index.ts, src/extractor/parser.ts, src/extractor/index.ts
 
 ## Session Continuity
 
 Last session: 2026-02-04
-Stopped at: Completed 01-03-PLAN.md (Phase 1 complete)
+Stopped at: Completed 02-01-PLAN.md
 Resume file: None
 
 ## Blockers
@@ -75,14 +84,12 @@ None.
 
 ## Notes
 
-Phase 1 complete. All 5 success criteria verified:
-1. ✓ `npx llms-catalog generate` works
-2. ✓ repos.yaml defines React.js
-3. ✓ Invalid config shows validation error
-4. ✓ Environment variables configurable
-5. ✓ React.js cloned to .cache/
+Phase 2 Plan 01 complete:
+- 10 IR node types defined (document, section, paragraph, codeBlock, link, list, listItem, table, blockquote, inlineCode)
+- Zod schemas validate IR with recursive support
+- Parser produces mdast AST with GFM and frontmatter
 
-Ready for Phase 2: Markdown Extraction.
+Ready for Phase 2 Plan 02: AST-to-IR transformation.
 
 ---
 *State updated: 2026-02-04*
