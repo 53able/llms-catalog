@@ -10,7 +10,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Extractor が抽出した事実を、LLM が読みやすい形に変換する — LLM は編集者であり、事実の創作はしない
 
-**Current focus:** Phase 3 Plan 01 Complete - IndexGraph types and builder
+**Current focus:** Phase 3 Plan 02 Complete - ContextPackager and CLI integration
 
 ## Progress
 
@@ -25,7 +25,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Phase 7: Output Generation | Pending | - | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** ███████░░░░░░░░░░░░░ 7/9 plans (Phase 1: 3/3 ✓, Phase 2: 3/3 ✓, Phase 3: 1/3)
+**Progress:** ████████░░░░░░░░░░░░ 8/9 plans (Phase 1: 3/3 ✓, Phase 2: 3/3 ✓, Phase 3: 2/3)
 
 ## Phase 1 Plans
 
@@ -48,7 +48,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Plan | Status | Completed |
 |------|--------|-----------|
 | 03-01: IndexGraph Foundation | ✓ Complete | 2026-02-04 |
-| 03-02: ContextPacket Builder | Pending | - |
+| 03-02: ContextPacket Builder | ✓ Complete | 2026-02-04 |
 | 03-03: Index Persistence | Pending | - |
 
 ## Phase 1 Requirements
@@ -86,17 +86,20 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | zod-record | z.record() over Map for IndexGraph | JSON serialization requirement | 03-01 |
 | doc-section-types | Separate document/section node types | Enables granular traversal while maintaining hierarchy | 03-01 |
 | links-to-documents | Links attributed to document nodes | Simplifies graph traversal | 03-01 |
+| threshold-5000 | 5000 words as default split threshold | Balance packet granularity and context coherence | 03-02 |
+| recursive-split | Max 2 levels of splitting (h2 → h3) | Avoid over-fragmentation, warn if h3 still exceeds | 03-02 |
+| intro-content-packet | Separate packet for document intro content | Content before first h2 shouldn't be lost when splitting | 03-02 |
 
 ## Active Work
 
-**Last completed:** 03-01-PLAN.md - IndexGraph Foundation
-- Commits: `0cddb0f`, `8ef6ac0`
-- Files: src/indexer/types.ts, src/indexer/schema.ts, src/indexer/graph-builder.ts, src/indexer/index.ts
+**Last completed:** 03-02-PLAN.md - ContextPackager and CLI Integration
+- Commits: `b68334c`, `8bfd307`
+- Files: src/indexer/packager.ts, src/indexer/index.ts, src/commands/generate.ts
 
 ## Session Continuity
 
 Last session: 2026-02-04
-Stopped at: Completed 03-01-PLAN.md
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None
 
 ## Blockers
@@ -105,13 +108,15 @@ None.
 
 ## Notes
 
-Phase 3 Plan 01 Complete! IndexGraph foundation established:
-- GraphNode, IndexGraph, ContextPacket type definitions
-- Zod validation schemas with z.record() for JSON serialization
-- buildIndexGraph function with bidirectional link processing
-- Tested: 152 documents, 2379 sections, 2531 total nodes
+Phase 3 Plan 02 Complete! ContextPackager and CLI integration:
+- packageContext function for IR→packet conversion
+- Document splitting for >5000 words (h2→h3 recursive)
+- Link metadata extraction (internal/external)
+- CLI integration with stats logging
+- Persistence to .cache/{repo}/index-graph.json and packets.json
+- Tested: 709 packets from 152 documents (1 large doc split into 558 packets)
 
-Ready for Plan 02 (ContextPacket Builder).
+Ready for Plan 03 (Index Persistence enhancements).
 
 ---
 *State updated: 2026-02-04*
