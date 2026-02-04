@@ -27,4 +27,8 @@ export interface EnvConfig {
   LLMS_OUTPUT_DIR: string;
   LLMS_TOKEN_BUDGET: number;
   LLMS_SKIP_LLM: boolean;
+  // LLM client config
+  LLMS_API_KEY?: string;
+  LLMS_MAX_RETRIES: number;
+  LLMS_TIMEOUT_MS: number;
 }
