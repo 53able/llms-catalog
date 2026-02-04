@@ -93,13 +93,36 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (Populated during roadmap creation) | | |
+| CONF-01 | Phase 1: Project Foundation | Pending |
+| CONF-02 | Phase 1: Project Foundation | Pending |
+| CONF-03 | Phase 1: Project Foundation | Pending |
+| EXTR-01 | Phase 1: Project Foundation | Pending |
+| EXTR-02 | Phase 2: Markdown Extraction | Pending |
+| EXTR-03 | Phase 2: Markdown Extraction | Pending |
+| EXTR-04 | Phase 2: Markdown Extraction | Pending |
+| CTXT-01 | Phase 3: Context Indexing | Pending |
+| CTXT-02 | Phase 3: Context Indexing | Pending |
+| CTXT-03 | Phase 4: Context Optimization | Pending |
+| CTXT-04 | Phase 4: Context Optimization | Pending |
+| LLM-04 | Phase 5: Graceful Degradation | Pending |
+| LLM-01 | Phase 6: LLM Editor Integration | Pending |
+| LLM-02 | Phase 6: LLM Editor Integration | Pending |
+| LLM-03 | Phase 6: LLM Editor Integration | Pending |
+| OUTP-01 | Phase 7: Output Generation | Pending |
+| OUTP-02 | Phase 7: Output Generation | Pending |
+| OUTP-03 | Phase 7: Output Generation | Pending |
+| OUTP-04 | Phase 7: Output Generation | Pending |
+| OUTP-05 | Phase 7: Output Generation | Pending |
+| OUTP-06 | Phase 7: Output Generation | Pending |
+| INFR-01 | Phase 1: Project Foundation | Pending |
+| INFR-02 | Phase 8: Quality Assurance & CI | Pending |
+| INFR-03 | Phase 8: Quality Assurance & CI | Pending |
 
 **Coverage:**
-- v1 requirements: 20 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 20 ⚠️
+- v1 requirements: 24 total
+- Mapped to phases: 24 ✓
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-02-04*
-*Last updated: 2026-02-04 after initial definition*
+*Last updated: 2026-02-04 after roadmap creation*
