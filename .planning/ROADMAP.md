@@ -179,6 +179,12 @@ Plans:
 4. llms-full.txt の内容順序が llms.txt のリンク順と一致する
 5. Optional マークされた内容が llms-full.txt に含まれない
 
+**Plans:** 2 plans in 2 waves
+
+Plans:
+- [ ] 07-01-PLAN.md — llms-full.txt & Optional Content (config, isOptional, orderedPacketIds, full-writer)
+- [ ] 07-02-PLAN.md — Markdown Output & CLI Integration (index.md, generate command, size warnings)
+
 **Dependencies:** Phase 6 (LLM 処理完了後)
 
 ---
