@@ -1,7 +1,7 @@
 # Project State: llms-catalog-generator
 
 **Status:** Active
-**Current Phase:** Phase 2 - Markdown Extraction (In Progress)
+**Current Phase:** Phase 3 - Context Indexing (In Progress)
 **Last Updated:** 2026-02-04
 
 ## Project Reference
@@ -10,7 +10,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Extractor が抽出した事実を、LLM が読みやすい形に変換する — LLM は編集者であり、事実の創作はしない
 
-**Current focus:** Phase 2 Complete - Multi-file extraction pipeline with IR persistence
+**Current focus:** Phase 3 Plan 01 Complete - IndexGraph types and builder
 
 ## Progress
 
@@ -18,14 +18,14 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 |-------|--------|---------|-----------|
 | Phase 1: Project Foundation | ✓ Complete | 2026-02-04 | 2026-02-04 |
 | Phase 2: Markdown Extraction | ✓ Complete | 2026-02-04 | 2026-02-04 |
-| Phase 3: Context Indexing | Pending | - | - |
+| Phase 3: Context Indexing | In Progress | 2026-02-04 | - |
 | Phase 4: Context Optimization | Pending | - | - |
 | Phase 5: Graceful Degradation | Pending | - | - |
 | Phase 6: LLM Editor Integration | Pending | - | - |
 | Phase 7: Output Generation | Pending | - | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** ██████░░░░░░░░░░░░░░ 6/9 plans (Phase 1: 3/3 ✓, Phase 2: 3/3 ✓)
+**Progress:** ███████░░░░░░░░░░░░░ 7/9 plans (Phase 1: 3/3 ✓, Phase 2: 3/3 ✓, Phase 3: 1/3)
 
 ## Phase 1 Plans
 
@@ -42,6 +42,14 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | 02-01: IR Types & Parser Foundation | ✓ Complete | 2026-02-04 |
 | 02-02: AST-to-IR Transformation | ✓ Complete | 2026-02-04 |
 | 02-03: Multi-File Extraction Pipeline | ✓ Complete | 2026-02-04 |
+
+## Phase 3 Plans
+
+| Plan | Status | Completed |
+|------|--------|-----------|
+| 03-01: IndexGraph Foundation | ✓ Complete | 2026-02-04 |
+| 03-02: ContextPacket Builder | Pending | - |
+| 03-03: Index Persistence | Pending | - |
 
 ## Phase 1 Requirements
 
@@ -75,17 +83,20 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | index-first-ordering | index.md files sorted before other files in each directory | Ensure root content processed first | 02-03 |
 | threshold-early-abort | 50% failure threshold aborts processing early | Detect systemic issues quickly | 02-03 |
 | ir-json-persistence | Persist IR to .cache/{repo}/ir.json | Enable Phase 3 consumption and debugging | 02-03 |
+| zod-record | z.record() over Map for IndexGraph | JSON serialization requirement | 03-01 |
+| doc-section-types | Separate document/section node types | Enables granular traversal while maintaining hierarchy | 03-01 |
+| links-to-documents | Links attributed to document nodes | Simplifies graph traversal | 03-01 |
 
 ## Active Work
 
-**Last completed:** 02-03-PLAN.md - Multi-File Extraction Pipeline
-- Commits: `d859557`, `c7caa4d`, `5301f3e`
-- Files: src/extractor/discovery.ts, src/extractor/tree-builder.ts, src/commands/generate.ts
+**Last completed:** 03-01-PLAN.md - IndexGraph Foundation
+- Commits: `0cddb0f`, `8ef6ac0`
+- Files: src/indexer/types.ts, src/indexer/schema.ts, src/indexer/graph-builder.ts, src/indexer/index.ts
 
 ## Session Continuity
 
 Last session: 2026-02-04
-Stopped at: Completed 02-03-PLAN.md (Phase 2 Complete)
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None
 
 ## Blockers
@@ -94,13 +105,13 @@ None.
 
 ## Notes
 
-Phase 2 Complete! Full extraction pipeline operational:
-- File discovery with proper ordering (index.md first)
-- Tree builder with fault isolation and 50% threshold
-- IR persistence to .cache/{repo}/ir.json
-- React.js: 152 files, 66,244 words, 2,835 sections, 12MB IR
+Phase 3 Plan 01 Complete! IndexGraph foundation established:
+- GraphNode, IndexGraph, ContextPacket type definitions
+- Zod validation schemas with z.record() for JSON serialization
+- buildIndexGraph function with bidirectional link processing
+- Tested: 152 documents, 2379 sections, 2531 total nodes
 
-Ready for Phase 3 (Context Indexing).
+Ready for Plan 02 (ContextPacket Builder).
 
 ---
 *State updated: 2026-02-04*
