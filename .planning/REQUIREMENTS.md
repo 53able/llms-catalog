@@ -36,12 +36,12 @@ Requirements for initial release (React.js 単体で検証)。
 
 ### Output
 
-- [ ] **OUTP-01**: llms.txt（発見・誘導用）を仕様準拠で生成できる
-- [ ] **OUTP-02**: llms-full.txt（一括読込用）を生成できる
-- [ ] **OUTP-03**: llms-full-optional.txt（完全版）を生成できる
-- [ ] **OUTP-04**: llms-full.txt が llms.txt のリンク順に結合されている
-- [ ] **OUTP-05**: Optional コンテンツが llms-full.txt から除外されている
-- [ ] **OUTP-06**: Markdown ドキュメント（index.md, api/*.md）を生成できる
+- [x] **OUTP-01**: llms.txt（発見・誘導用）を仕様準拠で生成できる
+- [x] **OUTP-02**: llms-full.txt（一括読込用）を生成できる
+- [x] **OUTP-03**: llms-full-optional.txt（完全版）を生成できる
+- [x] **OUTP-04**: llms-full.txt が llms.txt のリンク順に結合されている
+- [x] **OUTP-05**: Optional コンテンツが llms-full.txt から除外されている
+- [x] **OUTP-06**: Markdown ドキュメント（index.md, api/*.md）を生成できる
 
 ### Infrastructure
 
@@ -108,12 +108,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LLM-01 | Phase 6: LLM Editor Integration | Complete |
 | LLM-02 | Phase 6: LLM Editor Integration | Complete |
 | LLM-03 | Phase 6: LLM Editor Integration | Complete |
-| OUTP-01 | Phase 7: Output Generation | Pending |
-| OUTP-02 | Phase 7: Output Generation | Pending |
-| OUTP-03 | Phase 7: Output Generation | Pending |
-| OUTP-04 | Phase 7: Output Generation | Pending |
-| OUTP-05 | Phase 7: Output Generation | Pending |
-| OUTP-06 | Phase 7: Output Generation | Pending |
+| OUTP-01 | Phase 7: Output Generation | Complete |
+| OUTP-02 | Phase 7: Output Generation | Complete |
+| OUTP-03 | Phase 7: Output Generation | Complete |
+| OUTP-04 | Phase 7: Output Generation | Complete |
+| OUTP-05 | Phase 7: Output Generation | Complete |
+| OUTP-06 | Phase 7: Output Generation | Complete |
 | INFR-01 | Phase 1: Project Foundation | Complete |
 | INFR-02 | Phase 8: Quality Assurance & CI | Pending |
 | INFR-03 | Phase 8: Quality Assurance & CI | Pending |
@@ -125,4 +125,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-04*
-*Last updated: 2026-02-05 after Phase 6 completion*
+*Last updated: 2026-02-05 after Phase 7 completion*
