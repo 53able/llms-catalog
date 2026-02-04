@@ -5,6 +5,7 @@ export interface Repository {
   branch: string;
   docs_path: string;
   extractors: ('markdown' | 'typedoc' | 'openapi')[];
+  internalDomains?: string[];
   metadata?: {
     description?: string;
     website?: string;
@@ -24,4 +25,5 @@ export interface EnvConfig {
   LLMS_MAX_SIZE: number;
   LLMS_CACHE_DIR: string;
   LLMS_OUTPUT_DIR: string;
+  LLMS_TOKEN_BUDGET: number;
 }

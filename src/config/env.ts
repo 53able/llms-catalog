@@ -7,6 +7,7 @@ const EnvSchema = z.object({
   LLMS_MAX_SIZE: z.coerce.number().int().min(1024).default(2 * 1024 * 1024),
   LLMS_CACHE_DIR: z.string().default('.cache'),
   LLMS_OUTPUT_DIR: z.string().default('output'),
+  LLMS_TOKEN_BUDGET: z.coerce.number().int().min(1000).default(100000),
 });
 
 export function loadEnv(): EnvConfig {
