@@ -1,7 +1,7 @@
 # Project State: llms-catalog-generator
 
 **Status:** Active
-**Current Phase:** Phase 7 - Output Generation (In Progress)
+**Current Phase:** Phase 7 - Output Generation (Complete)
 **Last Updated:** 2026-02-05
 
 ## Project Reference
@@ -22,10 +22,10 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Phase 4: Context Optimization | ✓ Complete | 2026-02-05 | 2026-02-05 |
 | Phase 5: Graceful Degradation | ✓ Complete | 2026-02-05 | 2026-02-05 |
 | Phase 6: LLM Editor Integration | ✓ Complete | 2026-02-05 | 2026-02-05 |
-| Phase 7: Output Generation | In Progress | 2026-02-05 | - |
+| Phase 7: Output Generation | ✓ Complete | 2026-02-05 | 2026-02-05 |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** ███████████████░░░░░ 15/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓, Phase 5: 1/1 ✓, Phase 6: 2/2 ✓, Phase 7: 1/2)
+**Progress:** ████████████████░░░░ 16/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓, Phase 5: 1/1 ✓, Phase 6: 2/2 ✓, Phase 7: 2/2 ✓)
 
 ## Phase 1 Plans
 
@@ -136,18 +136,18 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Plan | Status | Completed |
 |------|--------|-----------|
 | 07-01: llms-full Content Generator | ✓ Complete | 2026-02-05 |
-| 07-02: CLI Integration | Pending | - |
+| 07-02: CLI Integration | ✓ Complete | 2026-02-05 |
 
 ## Active Work
 
-**Last completed:** 07-01-PLAN.md - llms-full Content Generator
-- Commits: `7d1c115`, `7c14dcf`, `5abe85b`
-- Files: src/config/schema.ts, src/indexer/types.ts, src/indexer/packager.ts, src/output/llms-txt-writer.ts, src/output/llms-full-writer.ts, src/output/index.ts
+**Last completed:** 07-02-PLAN.md - CLI Integration
+- Commits: `114d921`, `45a09d0`
+- Files: src/output/index-md-writer.ts, src/output/index.ts, src/commands/generate.ts, src/types/config.ts
 
 ## Session Continuity
 
 Last session: 2026-02-05
-Stopped at: Completed 07-01-PLAN.md
+Stopped at: Completed 07-02-PLAN.md (Phase 7 Complete)
 Resume file: None
 
 ## Blockers
@@ -156,12 +156,15 @@ None.
 
 ## Notes
 
-Phase 7 In Progress - Output Generation:
+Phase 7 Complete - Output Generation:
 - optionalCategories config field with sensible defaults
 - isOptional flag on ContextPacket based on category
 - orderedPacketIds in LlmsTxtResult for content ordering
 - llms-full-writer.ts with IR content rendering
-- Ready for CLI integration (07-02)
+- index-md-writer.ts for human-readable documentation index
+- Full CLI integration generating all 4 output files
+- Size limit warnings (2MB/5MB)
+- Ready for Phase 8: Quality Assurance & CI
 
 ---
 *State updated: 2026-02-05*
