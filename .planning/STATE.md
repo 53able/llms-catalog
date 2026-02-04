@@ -1,7 +1,7 @@
 # Project State: llms-catalog-generator
 
 **Status:** Active
-**Current Phase:** Phase 4 - Context Optimization (In Progress)
+**Current Phase:** Phase 4 - Context Optimization (Complete)
 **Last Updated:** 2026-02-05
 
 ## Project Reference
@@ -10,7 +10,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Extractor が抽出した事実を、LLM が読みやすい形に変換する — LLM は編集者であり、事実の創作はしない
 
-**Current focus:** Phase 4 In Progress - ContextBudgeter with priority-based token budget enforcement
+**Current focus:** Phase 4 Complete - Optimization pipeline (budget + redaction) integrated into CLI
 
 ## Progress
 
@@ -19,13 +19,13 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Phase 1: Project Foundation | ✓ Complete | 2026-02-04 | 2026-02-04 |
 | Phase 2: Markdown Extraction | ✓ Complete | 2026-02-04 | 2026-02-04 |
 | Phase 3: Context Indexing | ✓ Complete | 2026-02-04 | 2026-02-05 |
-| Phase 4: Context Optimization | In Progress | 2026-02-05 | - |
+| Phase 4: Context Optimization | ✓ Complete | 2026-02-05 | 2026-02-05 |
 | Phase 5: Graceful Degradation | Pending | - | - |
 | Phase 6: LLM Editor Integration | Pending | - | - |
 | Phase 7: Output Generation | Pending | - | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** █████████░░░░░░░░░░░ 10/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 1/?)
+**Progress:** ███████████░░░░░░░░░ 11/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓)
 
 ## Phase 1 Plans
 
@@ -56,6 +56,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Plan | Status | Completed |
 |------|--------|-----------|
 | 04-01: ContextBudgeter Foundation | ✓ Complete | 2026-02-05 |
+| 04-02: Redactor & CLI Integration | ✓ Complete | 2026-02-05 |
 
 ## Phase 1 Requirements
 
@@ -100,17 +101,20 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | token-estimation | wordCount × 1.3 for token estimation | Standard approximation for English text tokenization | 04-01 |
 | priority-metric | inboundLinkCount as priority score | Higher inbound links = more referenced = more important | 04-01 |
 | budget-default | 100000 tokens as default budget | Reasonable default for modern LLM context windows | 04-01 |
+| standard-patterns | 7 regex patterns for sensitive data | AWS, GitHub PAT, JWT, private keys, env secrets, Slack | 04-02 |
+| recursive-redaction | Traverse all IR content nodes | Handle nested lists, blockquotes, inline code | 04-02 |
+| redact-after-budget | Process only included packets | Efficiency - don't redact excluded content | 04-02 |
 
 ## Active Work
 
-**Last completed:** 04-01-PLAN.md - ContextBudgeter Foundation
-- Commits: `d3b4b95`, `7c1c422`
-- Files: src/types/config.ts, src/config/env.ts, src/optimizer/budgeter.ts, src/optimizer/index.ts
+**Last completed:** 04-02-PLAN.md - Redactor & CLI Integration
+- Commits: `01428a8`, `979aa96`
+- Files: src/optimizer/redactor.ts, src/optimizer/index.ts, src/commands/generate.ts
 
 ## Session Continuity
 
 Last session: 2026-02-05
-Stopped at: Completed 04-01-PLAN.md
+Stopped at: Completed 04-02-PLAN.md (Phase 4 Complete)
 Resume file: None
 
 ## Blockers
@@ -119,14 +123,14 @@ None.
 
 ## Notes
 
-Phase 4 Plan 01 Complete! ContextBudgeter foundation:
-- Added LLMS_TOKEN_BUDGET env var (default 100000, min 1000)
-- Created applyBudget function with priority-based packet selection
-- Packets sorted by inboundLinkCount (descending) for importance
-- Token estimation: wordCount × 1.3
-- Fixed missing internalDomains in Repository interface (blocking issue)
+Phase 4 Complete! Context Optimization:
+- Budget enforcement: LLMS_TOKEN_BUDGET env var (default 100000)
+- Priority-based exclusion: inboundLinkCount sorting
+- Sensitive data redaction: 7 standard patterns (AWS, GitHub PAT, JWT, etc.)
+- CLI integration: Full optimization pipeline with stats logging
+- Verified: Budget exclusion works with low budget (10k test)
 
-Ready for Phase 4 Plan 02 (integration with packager pipeline).
+Ready for Phase 5: Graceful Degradation.
 
 ---
 *State updated: 2026-02-05*
