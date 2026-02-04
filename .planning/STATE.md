@@ -42,6 +42,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | 02-01: IR Types & Parser Foundation | ✓ Complete | 2026-02-04 |
 | 02-02: AST-to-IR Transformation | ✓ Complete | 2026-02-04 |
 | 02-03: Multi-File Extraction Pipeline | ✓ Complete | 2026-02-04 |
+| 02-04: Internal Domains Gap Closure | ✓ Complete | 2026-02-04 |
 
 ## Phase 3 Plans
 
@@ -89,17 +90,19 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | threshold-5000 | 5000 words as default split threshold | Balance packet granularity and context coherence | 03-02 |
 | recursive-split | Max 2 levels of splitting (h2 → h3) | Avoid over-fragmentation, warn if h3 still exceeds | 03-02 |
 | intro-content-packet | Separate packet for document intro content | Content before first h2 shouldn't be lost when splitting | 03-02 |
+| domain-link-match | Domain matching: exact or subdomain | hostname === domain OR hostname.endsWith('.' + domain) | 02-04 |
+| skip-absolute-normalization | Skip normalization for absolute URLs | Domain-based internal links retain original URL format | 02-04 |
 
 ## Active Work
 
-**Last completed:** 03-02-PLAN.md - ContextPackager and CLI Integration
-- Commits: `b68334c`, `8bfd307`
-- Files: src/indexer/packager.ts, src/indexer/index.ts, src/commands/generate.ts
+**Last completed:** 02-04-PLAN.md - Internal Domains Gap Closure
+- Commits: `9269688`, `32965ed`, `d68dcf6`
+- Files: src/config/schema.ts, src/extractor/transformer.ts, src/extractor/section-builder.ts, src/extractor/index.ts, src/extractor/tree-builder.ts, src/commands/generate.ts, repos.yaml
 
 ## Session Continuity
 
 Last session: 2026-02-04
-Stopped at: Completed 03-02-PLAN.md
+Stopped at: Completed 02-04-PLAN.md
 Resume file: None
 
 ## Blockers
@@ -108,15 +111,13 @@ None.
 
 ## Notes
 
-Phase 3 Plan 02 Complete! ContextPackager and CLI integration:
-- packageContext function for IR→packet conversion
-- Document splitting for >5000 words (h2→h3 recursive)
-- Link metadata extraction (internal/external)
-- CLI integration with stats logging
-- Persistence to .cache/{repo}/index-graph.json and packets.json
-- Tested: 709 packets from 152 documents (1 large doc split into 558 packets)
+Gap closure 02-04 Complete! Internal domains configuration:
+- Added internalDomains config field for absolute URL classification
+- Domain-aware isInternalLink with exact and subdomain matching
+- Pipeline threading from config to link transformer
+- react.dev URLs now classified as internal (50 URLs, up from 39 total)
 
-Ready for Plan 03 (Index Persistence enhancements).
+Ready for Phase 3 Plan 03 (Index Persistence enhancements).
 
 ---
 *State updated: 2026-02-04*
