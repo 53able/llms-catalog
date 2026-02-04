@@ -46,8 +46,8 @@ Requirements for initial release (React.js 単体で検証)。
 ### Infrastructure
 
 - [x] **INFR-01**: CLI エントリーポイントで全処理を実行できる
-- [ ] **INFR-02**: GitHub Actions で自動ビルドできる
-- [ ] **INFR-03**: 再実行しても差分が安定している（決定論的生成）
+- [x] **INFR-02**: GitHub Actions で自動ビルドできる
+- [x] **INFR-03**: 再実行しても差分が安定している（決定論的生成）
 
 ## v2 Requirements
 
@@ -115,8 +115,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | OUTP-05 | Phase 7: Output Generation | Complete |
 | OUTP-06 | Phase 7: Output Generation | Complete |
 | INFR-01 | Phase 1: Project Foundation | Complete |
-| INFR-02 | Phase 8: Quality Assurance & CI | Pending |
-| INFR-03 | Phase 8: Quality Assurance & CI | Pending |
+| INFR-02 | Phase 8: Quality Assurance & CI | Complete |
+| INFR-03 | Phase 8: Quality Assurance & CI | Complete |
 
 **Coverage:**
 - v1 requirements: 24 total
@@ -125,4 +125,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-04*
-*Last updated: 2026-02-05 after Phase 7 completion*
+*Last updated: 2026-02-05 — PROJECT COMPLETE (all 24 requirements satisfied)*
