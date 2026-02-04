@@ -140,3 +140,25 @@ export {
 
 // Section Builder
 export { buildSectionTree } from './section-builder.js';
+
+// Discovery
+export {
+  discoverMarkdownFiles,
+  generateSlug,
+  toKebabCase,
+  getDiscoveryStats,
+  type DiscoveredFile,
+  type DiscoveryOptions,
+} from './discovery.js';
+
+// Tree Builder
+export {
+  buildDocumentTree,
+  normalizeInternalLink,
+  resolveDocumentLinks,
+  ThresholdExceededError,
+  type FileResult,
+  type BuildStats,
+  type BuildOptions,
+  type BuildResult,
+} from './tree-builder.js';
