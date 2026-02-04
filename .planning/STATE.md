@@ -1,7 +1,7 @@
 # Project State: llms-catalog-generator
 
 **Status:** Active
-**Current Phase:** Phase 6 - LLM Editor Integration (In Progress)
+**Current Phase:** Phase 6 - LLM Editor Integration (Complete)
 **Last Updated:** 2026-02-05
 
 ## Project Reference
@@ -10,7 +10,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Extractor が抽出した事実を、LLM が読みやすい形に変換する — LLM は編集者であり、事実の創作はしない
 
-**Current focus:** Phase 6 Plan 01 Complete - LLM client foundation with OpenAI integration
+**Current focus:** Phase 6 Complete - LLM editor with batch processing, caching, and CLI integration
 
 ## Progress
 
@@ -21,11 +21,11 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Phase 3: Context Indexing | ✓ Complete | 2026-02-04 | 2026-02-05 |
 | Phase 4: Context Optimization | ✓ Complete | 2026-02-05 | 2026-02-05 |
 | Phase 5: Graceful Degradation | ✓ Complete | 2026-02-05 | 2026-02-05 |
-| Phase 6: LLM Editor Integration | In Progress | 2026-02-05 | - |
+| Phase 6: LLM Editor Integration | ✓ Complete | 2026-02-05 | 2026-02-05 |
 | Phase 7: Output Generation | Pending | - | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** █████████████░░░░░░░ 13/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓, Phase 5: 1/1 ✓, Phase 6: 1/2)
+**Progress:** ██████████████░░░░░░ 14/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓, Phase 5: 1/1 ✓, Phase 6: 2/2 ✓)
 
 ## Phase 1 Plans
 
@@ -69,7 +69,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Plan | Status | Completed |
 |------|--------|-----------|
 | 06-01: LLM Client Foundation | ✓ Complete | 2026-02-05 |
-| 06-02: Caching & Batch Processing | Pending | - |
+| 06-02: Caching & Batch Processing | ✓ Complete | 2026-02-05 |
 
 ## Phase 1 Requirements
 
@@ -124,17 +124,20 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | json-schema-strict | JSON schema with strict: true | Guarantees LLM output structure | 06-01 |
 | prompt-versioning | PROMPT_VERSION for cache invalidation | Invalidate cache when prompts change | 06-01 |
 | gpt-tokenizer | gpt-tokenizer for token counting | Accurate token counts vs estimation | 06-01 |
+| sha256-cache-key | SHA256(content + promptVersion + model) for cache keys | Invalidates cache on content, prompt, or model change | 06-02 |
+| p-queue-concurrency | p-queue for batch processing concurrency | Clean queue management vs manual Promise.all | 06-02 |
+| recursive-content-extract | Recursive extraction for nested IR structures | Handles lists and blockquotes with nested content | 06-02 |
 
 ## Active Work
 
-**Last completed:** 06-01-PLAN.md - LLM Client Foundation
-- Commits: `c77fc85`, `7085498`, `dc6c857`
-- Files: src/llm/types.ts, src/llm/schemas.ts, src/llm/prompts.ts, src/llm/client.ts, src/llm/index.ts
+**Last completed:** 06-02-PLAN.md - Caching & Batch Processing
+- Commits: `0173e30`, `0b6ff67`, `98c8d94`
+- Files: src/llm/cache.ts, src/llm/editor.ts, src/llm/index.ts, src/commands/generate.ts, src/output/llms-txt-writer.ts
 
 ## Session Continuity
 
 Last session: 2026-02-05
-Stopped at: Completed 06-01-PLAN.md (Phase 6 Plan 01 Complete)
+Stopped at: Completed 06-02-PLAN.md (Phase 6 Complete)
 Resume file: None
 
 ## Blockers
@@ -143,14 +146,14 @@ None.
 
 ## Notes
 
-Phase 6 Plan 01 Complete! LLM Client Foundation:
-- OpenAI client with subtractive-only prompts
-- JSON schema structured output via response_format
-- gpt-tokenizer for accurate token counting
-- LLMClient.processPacket() with retry logic and exponential backoff
-- LLMS_API_KEY / OPENAI_API_KEY env vars for API authentication
+Phase 6 Complete! LLM Editor Integration:
+- LLM cache system with SHA256-based key generation
+- LLMEditor with batch processing via p-queue
+- LLMS_SKIP_LLM=true for testing without API calls
+- llms.txt now includes LLM summaries when available
+- Full CLI integration with cache load/save
 
-Ready for Phase 6 Plan 02: Caching & Batch Processing.
+Ready for Phase 7: Output Generation.
 
 ---
 *State updated: 2026-02-05*
