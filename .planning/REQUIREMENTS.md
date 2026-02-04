@@ -16,9 +16,9 @@ Requirements for initial release (React.js 単体で検証)。
 ### Extraction
 
 - [x] **EXTR-01**: Git リポジトリを shallow clone で checkout できる
-- [ ] **EXTR-02**: Markdown Extractor が unified/remark で AST 解析できる
-- [ ] **EXTR-03**: ドキュメント構造を IR（中間表現）に正規化できる
-- [ ] **EXTR-04**: IR スキーマを Zod で定義・検証できる
+- [x] **EXTR-02**: Markdown Extractor が unified/remark で AST 解析できる
+- [x] **EXTR-03**: ドキュメント構造を IR（中間表現）に正規化できる
+- [x] **EXTR-04**: IR スキーマを Zod で定義・検証できる
 
 ### Context Engineering
 
@@ -97,9 +97,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CONF-02 | Phase 1: Project Foundation | Complete |
 | CONF-03 | Phase 1: Project Foundation | Complete |
 | EXTR-01 | Phase 1: Project Foundation | Complete |
-| EXTR-02 | Phase 2: Markdown Extraction | Pending |
-| EXTR-03 | Phase 2: Markdown Extraction | Pending |
-| EXTR-04 | Phase 2: Markdown Extraction | Pending |
+| EXTR-02 | Phase 2: Markdown Extraction | Complete |
+| EXTR-03 | Phase 2: Markdown Extraction | Complete |
+| EXTR-04 | Phase 2: Markdown Extraction | Complete |
 | CTXT-01 | Phase 3: Context Indexing | Pending |
 | CTXT-02 | Phase 3: Context Indexing | Pending |
 | CTXT-03 | Phase 4: Context Optimization | Pending |
@@ -125,4 +125,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-04*
-*Last updated: 2026-02-04 after Phase 1 completion*
+*Last updated: 2026-02-05 after Phase 2 completion*
