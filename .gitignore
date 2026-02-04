@@ -7,8 +7,8 @@ dist/
 # Cache
 .cache/
 
-# Output
-output/
+# Output (root directory only, not src/output/)
+/output/
 
 # Environment
 .env
