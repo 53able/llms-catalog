@@ -51,9 +51,20 @@ export function countWords(text: string): number {
 
 /**
  * Check if a URL is an internal documentation link
- * Internal links are relative paths or start with /
+ * Internal links are relative paths, start with /, or match configured internal domains
  */
-export function isInternalLink(url: string): boolean {
+export function isInternalLink(url: string, internalDomains: string[] = []): boolean {
+  // Check if URL matches configured internal domains
+  if (/^(https?:)?\/\//.test(url) && internalDomains.length > 0) {
+    try {
+      const urlObj = new URL(url, 'https://placeholder.com');
+      if (internalDomains.some(domain => urlObj.hostname === domain || urlObj.hostname.endsWith('.' + domain))) {
+        return true;
+      }
+    } catch {
+      // Invalid URL, continue with default logic
+    }
+  }
   // External links start with http://, https://, or //
   if (/^(https?:)?\/\//.test(url)) {
     return false;
@@ -133,14 +144,15 @@ export function transformLink(
     children: Node[];
     position?: Node['position'];
   },
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): IRLink {
   const text = node.children.map(extractText).join('');
   return {
     type: 'link',
     text,
     url: node.url,
-    isInternal: isInternalLink(node.url),
+    isInternal: isInternalLink(node.url, internalDomains),
     source: getSourceLocation(node as Node, filePath),
     wordCount: countWords(text),
   };
@@ -151,7 +163,8 @@ export function transformLink(
  */
 export function extractInlines(
   children: Node[],
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): IRInlineNode[] {
   const inlines: IRInlineNode[] = [];
 
@@ -172,12 +185,13 @@ export function extractInlines(
             children: Node[];
             position?: Node['position'];
           },
-          filePath
+          filePath,
+          internalDomains
         )
       );
     } else if ('children' in child && Array.isArray((child as Parent).children)) {
       // Recursively search in nested nodes (emphasis, strong, etc.)
-      inlines.push(...extractInlines((child as Parent).children, filePath));
+      inlines.push(...extractInlines((child as Parent).children, filePath, internalDomains));
     }
   }
 
@@ -193,10 +207,11 @@ export function extractInlines(
  */
 export function transformParagraph(
   node: { type: 'paragraph'; children: Node[]; position?: Node['position'] },
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): IRParagraph {
   const text = node.children.map(extractText).join('');
-  const inlines = extractInlines(node.children, filePath);
+  const inlines = extractInlines(node.children, filePath, internalDomains);
 
   return {
     type: 'paragraph',
@@ -276,9 +291,10 @@ export function transformTable(
  */
 export function transformBlockquote(
   node: { type: 'blockquote'; children: Node[]; position?: Node['position'] },
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): IRBlockquote {
-  const content = transformChildren(node.children, filePath);
+  const content = transformChildren(node.children, filePath, internalDomains);
   const totalWordCount = content.reduce((sum, n) => sum + n.wordCount, 0);
 
   return {
@@ -299,9 +315,10 @@ export function transformListItem(
     checked?: boolean | null;
     position?: Node['position'];
   },
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): IRListItem {
-  const content = transformChildren(node.children, filePath);
+  const content = transformChildren(node.children, filePath, internalDomains);
   const totalWordCount = content.reduce((sum, n) => sum + n.wordCount, 0);
 
   return {
@@ -329,9 +346,10 @@ export function transformList(
     }>;
     position?: Node['position'];
   },
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): IRList {
-  const items = node.children.map((item) => transformListItem(item, filePath));
+  const items = node.children.map((item) => transformListItem(item, filePath, internalDomains));
   const totalWordCount = items.reduce((sum, item) => sum + item.wordCount, 0);
 
   return {
@@ -354,13 +372,15 @@ export function transformList(
  */
 export function transformNode(
   node: RootContent,
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): IRContentNode | null {
   switch (node.type) {
     case 'paragraph':
       return transformParagraph(
         node as { type: 'paragraph'; children: Node[]; position?: Node['position'] },
-        filePath
+        filePath,
+        internalDomains
       );
 
     case 'code':
@@ -392,7 +412,8 @@ export function transformNode(
     case 'blockquote':
       return transformBlockquote(
         node as { type: 'blockquote'; children: Node[]; position?: Node['position'] },
-        filePath
+        filePath,
+        internalDomains
       );
 
     case 'list':
@@ -409,7 +430,8 @@ export function transformNode(
           }>;
           position?: Node['position'];
         },
-        filePath
+        filePath,
+        internalDomains
       );
 
     // Ignored types: html, image, comment, yaml (frontmatter), heading (handled by section builder)
@@ -434,9 +456,10 @@ export function transformNode(
  */
 export function transformChildren(
   children: Node[],
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): IRContentNode[] {
   return children
-    .map((child) => transformNode(child as RootContent, filePath))
+    .map((child) => transformNode(child as RootContent, filePath, internalDomains))
     .filter((node): node is IRContentNode => node !== null);
 }
