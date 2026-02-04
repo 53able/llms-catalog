@@ -1,5 +1,5 @@
 {
-  "name": "context-forge",
+  "name": "llms-catalog",
   "version": "0.1.0",
   "type": "module",
   "description": "Generate llms.txt catalogs from documentation repositories",
