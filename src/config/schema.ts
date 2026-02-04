@@ -7,6 +7,8 @@ export const RepositorySchema = z.object({
   docs_path: z.string().default('/'),
   extractors: z.array(z.enum(['markdown', 'typedoc', 'openapi'])).default(['markdown']),
   internalDomains: z.array(z.string()).default([]),
+  /** Categories to mark as optional (excluded from llms-full.txt) */
+  optionalCategories: z.array(z.string()).default(['contributing', 'changelog', 'community', 'team']),
   metadata: z.object({
     description: z.string().optional(),
     website: z.string().url().optional(),

@@ -100,6 +100,8 @@ export interface ContextPacket {
   title: string;
   /** Category derived from directory path */
   category: string;
+  /** Whether this packet is optional content (excluded from llms-full.txt) */
+  isOptional: boolean;
   /** Word count for token estimation */
   wordCount: number;
   /** Content nodes from IR */

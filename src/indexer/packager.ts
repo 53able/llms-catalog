@@ -30,6 +30,8 @@ export interface PackageOptions {
   splitThreshold?: number;
   /** Include external links in packet metadata (default: true) */
   includeExternalLinks?: boolean;
+  /** Categories to mark as optional (case-insensitive comparison) */
+  optionalCategories?: string[];
 }
 
 /** Result of packaging context */
@@ -201,12 +203,17 @@ function createPacket(
   section: IRSection,
   documentId: string,
   sectionId: string | undefined,
-  includeExternal: boolean
+  includeExternal: boolean,
+  optionalCategories: string[]
 ): ContextPacket {
   const links = extractLinksFromSection(section);
   const { internal, external } = partitionLinks(links, includeExternal);
 
   const packetId = sectionId ? `${documentId}#${sectionId}` : documentId;
+  const category = deriveCategory(section.source.path);
+  const isOptional = optionalCategories.some(
+    (opt) => opt.toLowerCase() === category.toLowerCase()
+  );
 
   return {
     id: packetId,
@@ -215,7 +222,8 @@ function createPacket(
       ...(sectionId && { sectionId }),
     },
     title: section.title,
-    category: deriveCategory(section.source.path),
+    category,
+    isOptional,
     wordCount: section.wordCount,
     content: flattenSectionContent(section),
     links: {
@@ -232,7 +240,8 @@ function splitAtH3(
   section: IRSection,
   documentId: string,
   threshold: number,
-  includeExternal: boolean
+  includeExternal: boolean,
+  optionalCategories: string[]
 ): ContextPacket[] {
   const packets: ContextPacket[] = [];
 
@@ -241,7 +250,7 @@ function splitAtH3(
     logger.warn(
       `Section "${section.title}" (${section.wordCount} words) exceeds threshold but has no subsections to split`
     );
-    packets.push(createPacket(section, documentId, section.id, includeExternal));
+    packets.push(createPacket(section, documentId, section.id, includeExternal, optionalCategories));
     return packets;
   }
 
@@ -256,13 +265,17 @@ function splitAtH3(
 
     // Packet ID format: documentId#h2Id#h3Id
     const sectionId = `${section.id}#${h3.id}`;
-    packets.push(createPacket(h3, documentId, sectionId, includeExternal));
+    packets.push(createPacket(h3, documentId, sectionId, includeExternal, optionalCategories));
   }
 
   // Include any content directly under h2 (before h3s) as a separate packet
   if (section.content.length > 0) {
     const introContentWordCount = section.content.reduce((sum, node) => sum + node.wordCount, 0);
     if (introContentWordCount > 0) {
+      const category = deriveCategory(section.source.path);
+      const isOptional = optionalCategories.some(
+        (opt) => opt.toLowerCase() === category.toLowerCase()
+      );
       // Create a packet for the h2 intro content
       const introPacket: ContextPacket = {
         id: `${documentId}#${section.id}`,
@@ -271,7 +284,8 @@ function splitAtH3(
           sectionId: section.id,
         },
         title: section.title,
-        category: deriveCategory(section.source.path),
+        category,
+        isOptional,
         wordCount: introContentWordCount,
         content: [...section.content],
         links: partitionLinks(extractLinksFromContent(section.content), includeExternal),
@@ -289,7 +303,8 @@ function splitAtH3(
 function splitAtH2(
   documentSection: IRSection,
   threshold: number,
-  includeExternal: boolean
+  includeExternal: boolean,
+  optionalCategories: string[]
 ): ContextPacket[] {
   const documentId = '/' + documentSection.source.path
     .replace(/\\/g, '/')
@@ -303,7 +318,7 @@ function splitAtH2(
     logger.warn(
       `Document "${documentSection.title}" (${documentSection.wordCount} words) exceeds threshold but has no sections to split`
     );
-    packets.push(createPacket(documentSection, documentId, undefined, includeExternal));
+    packets.push(createPacket(documentSection, documentId, undefined, includeExternal, optionalCategories));
     return packets;
   }
 
@@ -311,10 +326,10 @@ function splitAtH2(
   for (const h2 of documentSection.children) {
     if (h2.wordCount > threshold) {
       // h2 still too large, split at h3
-      packets.push(...splitAtH3(h2, documentId, threshold, includeExternal));
+      packets.push(...splitAtH3(h2, documentId, threshold, includeExternal, optionalCategories));
     } else {
       // h2 is small enough, create single packet
-      packets.push(createPacket(h2, documentId, h2.id, includeExternal));
+      packets.push(createPacket(h2, documentId, h2.id, includeExternal, optionalCategories));
     }
   }
 
@@ -322,13 +337,18 @@ function splitAtH2(
   if (documentSection.content.length > 0) {
     const introContentWordCount = documentSection.content.reduce((sum, node) => sum + node.wordCount, 0);
     if (introContentWordCount > 0) {
+      const category = deriveCategory(documentSection.source.path);
+      const isOptional = optionalCategories.some(
+        (opt) => opt.toLowerCase() === category.toLowerCase()
+      );
       const introPacket: ContextPacket = {
         id: documentId,
         source: {
           documentId,
         },
         title: documentSection.title,
-        category: deriveCategory(documentSection.source.path),
+        category,
+        isOptional,
         wordCount: introContentWordCount,
         content: [...documentSection.content],
         links: partitionLinks(extractLinksFromContent(documentSection.content), includeExternal),
@@ -359,6 +379,7 @@ export function packageContext(
 ): PackageResult {
   const threshold = options?.splitThreshold ?? 5000;
   const includeExternal = options?.includeExternalLinks ?? true;
+  const optionalCategories = options?.optionalCategories ?? [];
 
   const packets: ContextPacket[] = [];
   let splitDocuments = 0;
@@ -374,14 +395,14 @@ export function packageContext(
     if (documentSection.wordCount > threshold) {
       // Large document - split at h2 level
       splitDocuments++;
-      const splitPackets = splitAtH2(documentSection, threshold, includeExternal);
+      const splitPackets = splitAtH2(documentSection, threshold, includeExternal, optionalCategories);
       packets.push(...splitPackets);
       logger.info(
         `Split "${documentSection.title}" (${documentSection.wordCount} words) into ${splitPackets.length} packets`
       );
     } else {
       // Normal document - 1 packet
-      packets.push(createPacket(documentSection, documentId, undefined, includeExternal));
+      packets.push(createPacket(documentSection, documentId, undefined, includeExternal, optionalCategories));
     }
 
     totalWordCount += documentSection.wordCount;
