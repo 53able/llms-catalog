@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { loadReposConfig, loadEnv } from '../config/index.js';
 import { checkout } from '../git/checkout.js';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../extractor/index.js';
 import { buildIndexGraph, packageContext } from '../indexer/index.js';
 import { applyBudget, redactContent } from '../optimizer/index.js';
+import { generateLlmsTxt } from '../output/index.js';
 import { isErr } from '../types/index.js';
 import { logger } from '../utils/logger.js';
 
@@ -169,6 +170,23 @@ export async function generate(options: GenerateOptions): Promise<void> {
       await writeFile(packetsPath, JSON.stringify(finalPackets, null, 2));
       logger.info(`Packets saved to ${packetsPath}`);
 
+      // Step 9: Generate llms.txt output
+      logger.info('Generating llms.txt...');
+      const outputDir = join(env.LLMS_OUTPUT_DIR, repo.name);
+      await mkdir(outputDir, { recursive: true });
+
+      const llmsTxtResult = generateLlmsTxt(finalPackets, {
+        repoName: repo.name,
+        description: repo.metadata?.description,
+      });
+
+      const llmsTxtPath = join(outputDir, 'llms.txt');
+      await writeFile(llmsTxtPath, llmsTxtResult.content);
+      logger.info(`llms.txt saved to ${llmsTxtPath}`, {
+        packets: llmsTxtResult.stats.totalPackets,
+        categories: llmsTxtResult.stats.categoryCount,
+      });
+
       // Summary output
       console.log(`\n${repo.name}:`);
       console.log(`  Files: ${stats.successCount}/${stats.totalFiles}`);
@@ -181,6 +199,7 @@ export async function generate(options: GenerateOptions): Promise<void> {
       if (redactionResult.stats.totalRedactions > 0) {
         console.log(`  Redactions: ${redactionResult.stats.totalRedactions}`);
       }
+      console.log(`  Output: ${llmsTxtPath} (${llmsTxtResult.stats.categoryCount} categories)`);
 
     } catch (error) {
       if (error instanceof ThresholdExceededError) {
@@ -204,4 +223,5 @@ export async function generate(options: GenerateOptions): Promise<void> {
   console.log(`  IR files: ${env.LLMS_CACHE_DIR}/*/ir.json`);
   console.log(`  Index graphs: ${env.LLMS_CACHE_DIR}/*/index-graph.json`);
   console.log(`  Packets: ${env.LLMS_CACHE_DIR}/*/packets.json (optimized)`);
+  console.log(`  Output: ${env.LLMS_OUTPUT_DIR}/*/llms.txt`);
 }
