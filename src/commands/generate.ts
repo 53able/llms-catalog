@@ -8,6 +8,7 @@ import {
   ThresholdExceededError,
 } from '../extractor/index.js';
 import { buildIndexGraph, packageContext } from '../indexer/index.js';
+import { applyBudget, redactContent } from '../optimizer/index.js';
 import { isErr } from '../types/index.js';
 import { logger } from '../utils/logger.js';
 
@@ -133,15 +134,39 @@ export async function generate(options: GenerateOptions): Promise<void> {
       logger.info(`  Split documents: ${packageResult.stats.splitDocuments}`);
       logger.info(`  Average packet size: ${packageResult.stats.averagePacketSize} words`);
 
-      // Step 6: Persist index graph
+      // Step 6: Optimize context (budget + redaction)
+      logger.info('Optimizing context...');
+
+      // 6a: Apply token budget
+      const budgetResult = applyBudget(packageResult.packets, graphResult.graph, {
+        maxTokens: env.LLMS_TOKEN_BUDGET,
+      });
+      logger.info(`  Budget: ${budgetResult.totalTokens.toLocaleString()}/${env.LLMS_TOKEN_BUDGET.toLocaleString()} tokens (${(budgetResult.budgetUtilization * 100).toFixed(1)}%)`);
+      if (budgetResult.stats.excludedCount > 0) {
+        logger.warn(`  Excluded: ${budgetResult.stats.excludedCount} packets (over budget)`);
+      }
+
+      // 6b: Redact sensitive content
+      const redactionResult = redactContent(budgetResult.included);
+      if (redactionResult.stats.totalRedactions > 0) {
+        logger.info(`  Redactions: ${redactionResult.stats.totalRedactions} total`);
+        for (const [pattern, count] of Object.entries(redactionResult.stats.byPattern)) {
+          logger.info(`    - ${pattern}: ${count}`);
+        }
+      }
+
+      // Use redacted packets for persistence
+      const finalPackets = redactionResult.packets;
+
+      // Step 7: Persist index graph
       const cacheDir = join(env.LLMS_CACHE_DIR, repo.name);
       const graphPath = join(cacheDir, 'index-graph.json');
       await writeFile(graphPath, JSON.stringify(graphResult.graph, null, 2));
       logger.info(`Index graph saved to ${graphPath}`);
 
-      // Step 7: Persist packets
+      // Step 8: Persist optimized packets
       const packetsPath = join(cacheDir, 'packets.json');
-      await writeFile(packetsPath, JSON.stringify(packageResult.packets, null, 2));
+      await writeFile(packetsPath, JSON.stringify(finalPackets, null, 2));
       logger.info(`Packets saved to ${packetsPath}`);
 
       // Summary output
@@ -151,7 +176,11 @@ export async function generate(options: GenerateOptions): Promise<void> {
       console.log(`  Sections: ${stats.totalSections}`);
       console.log(`  IR: ${irPath}`);
       console.log(`  Index Graph: ${graphPath} (${graphResult.graph.documentCount} docs, ${graphResult.graph.sectionCount} sections)`);
-      console.log(`  Packets: ${packetsPath} (${packageResult.stats.totalPackets} packets, ${packageResult.stats.splitDocuments} split)`);
+      console.log(`  Packets: ${packetsPath} (${budgetResult.stats.includedCount}/${packageResult.stats.totalPackets} packets)`);
+      console.log(`  Tokens: ${budgetResult.totalTokens.toLocaleString()}/${env.LLMS_TOKEN_BUDGET.toLocaleString()} (${(budgetResult.budgetUtilization * 100).toFixed(1)}% budget)`);
+      if (redactionResult.stats.totalRedactions > 0) {
+        console.log(`  Redactions: ${redactionResult.stats.totalRedactions}`);
+      }
 
     } catch (error) {
       if (error instanceof ThresholdExceededError) {
@@ -174,5 +203,5 @@ export async function generate(options: GenerateOptions): Promise<void> {
   console.log(`\nGeneration complete.`);
   console.log(`  IR files: ${env.LLMS_CACHE_DIR}/*/ir.json`);
   console.log(`  Index graphs: ${env.LLMS_CACHE_DIR}/*/index-graph.json`);
-  console.log(`  Packets: ${env.LLMS_CACHE_DIR}/*/packets.json`);
+  console.log(`  Packets: ${env.LLMS_CACHE_DIR}/*/packets.json (optimized)`);
 }
