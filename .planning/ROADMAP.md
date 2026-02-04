@@ -87,6 +87,12 @@ Plans:
 2. 各セクションへの相対リンクが正しく解決される
 3. 1 トピック = 1 パケットとして分割・構造化される
 
+**Plans:** 2 plans in 2 waves
+
+Plans:
+- [ ] 03-01-PLAN.md — IndexGraph types, schemas, and builder (CTXT-01)
+- [ ] 03-02-PLAN.md — ContextPackager and CLI integration (CTXT-02)
+
 **Dependencies:** Phase 2 (IR が必要)
 
 ---
