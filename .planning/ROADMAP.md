@@ -63,6 +63,13 @@ Plans:
 3. IR スキーマに不適合なデータはエラーで検出される
 4. 複数ファイルの IR を統合したドキュメントツリーが構築される
 
+**Plans:** 3 plans in 3 waves
+
+Plans:
+- [ ] 02-01-PLAN.md — IR Foundation (types, schemas, parser pipeline)
+- [ ] 02-02-PLAN.md — AST→IR Transformation (node transformers, section hierarchy)
+- [ ] 02-03-PLAN.md — Multi-file Integration & Persistence
+
 **Dependencies:** Phase 1 (Git checkout が必要)
 
 ---
