@@ -1,7 +1,7 @@
 # Project State: llms-catalog-generator
 
 **Status:** Active
-**Current Phase:** Phase 6 - LLM Editor Integration (Complete)
+**Current Phase:** Phase 7 - Output Generation (In Progress)
 **Last Updated:** 2026-02-05
 
 ## Project Reference
@@ -10,7 +10,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Extractor が抽出した事実を、LLM が読みやすい形に変換する — LLM は編集者であり、事実の創作はしない
 
-**Current focus:** Phase 6 Complete - LLM editor with batch processing, caching, and CLI integration
+**Current focus:** Phase 7 - llms-full.txt generation with optional content filtering
 
 ## Progress
 
@@ -22,10 +22,10 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Phase 4: Context Optimization | ✓ Complete | 2026-02-05 | 2026-02-05 |
 | Phase 5: Graceful Degradation | ✓ Complete | 2026-02-05 | 2026-02-05 |
 | Phase 6: LLM Editor Integration | ✓ Complete | 2026-02-05 | 2026-02-05 |
-| Phase 7: Output Generation | Pending | - | - |
+| Phase 7: Output Generation | In Progress | 2026-02-05 | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** ██████████████░░░░░░ 14/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓, Phase 5: 1/1 ✓, Phase 6: 2/2 ✓)
+**Progress:** ███████████████░░░░░ 15/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓, Phase 5: 1/1 ✓, Phase 6: 2/2 ✓, Phase 7: 1/2)
 
 ## Phase 1 Plans
 
@@ -127,17 +127,27 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | sha256-cache-key | SHA256(content + promptVersion + model) for cache keys | Invalidates cache on content, prompt, or model change | 06-02 |
 | p-queue-concurrency | p-queue for batch processing concurrency | Clean queue management vs manual Promise.all | 06-02 |
 | recursive-content-extract | Recursive extraction for nested IR structures | Handles lists and blockquotes with nested content | 06-02 |
+| optional-category-default | Default optional: contributing, changelog, community, team | Common reference material categories | 07-01 |
+| case-insensitive-match | Case-insensitive category matching for isOptional | Directory names may vary in case | 07-01 |
+| ir-render-join | Double newline between content nodes | Standard Markdown paragraph separation | 07-01 |
+
+## Phase 7 Plans
+
+| Plan | Status | Completed |
+|------|--------|-----------|
+| 07-01: llms-full Content Generator | ✓ Complete | 2026-02-05 |
+| 07-02: CLI Integration | Pending | - |
 
 ## Active Work
 
-**Last completed:** 06-02-PLAN.md - Caching & Batch Processing
-- Commits: `0173e30`, `0b6ff67`, `98c8d94`
-- Files: src/llm/cache.ts, src/llm/editor.ts, src/llm/index.ts, src/commands/generate.ts, src/output/llms-txt-writer.ts
+**Last completed:** 07-01-PLAN.md - llms-full Content Generator
+- Commits: `7d1c115`, `7c14dcf`, `5abe85b`
+- Files: src/config/schema.ts, src/indexer/types.ts, src/indexer/packager.ts, src/output/llms-txt-writer.ts, src/output/llms-full-writer.ts, src/output/index.ts
 
 ## Session Continuity
 
 Last session: 2026-02-05
-Stopped at: Completed 06-02-PLAN.md (Phase 6 Complete)
+Stopped at: Completed 07-01-PLAN.md
 Resume file: None
 
 ## Blockers
@@ -146,14 +156,12 @@ None.
 
 ## Notes
 
-Phase 6 Complete! LLM Editor Integration:
-- LLM cache system with SHA256-based key generation
-- LLMEditor with batch processing via p-queue
-- LLMS_SKIP_LLM=true for testing without API calls
-- llms.txt now includes LLM summaries when available
-- Full CLI integration with cache load/save
-
-Ready for Phase 7: Output Generation.
+Phase 7 In Progress - Output Generation:
+- optionalCategories config field with sensible defaults
+- isOptional flag on ContextPacket based on category
+- orderedPacketIds in LlmsTxtResult for content ordering
+- llms-full-writer.ts with IR content rendering
+- Ready for CLI integration (07-02)
 
 ---
 *State updated: 2026-02-05*
