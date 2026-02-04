@@ -26,4 +26,5 @@ export interface EnvConfig {
   LLMS_CACHE_DIR: string;
   LLMS_OUTPUT_DIR: string;
   LLMS_TOKEN_BUDGET: number;
+  LLMS_SKIP_LLM: boolean;
 }
