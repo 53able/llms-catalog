@@ -150,6 +150,12 @@ Plans:
 3. Extractor が抽出していない情報が LLM 出力に含まれない
 4. 表現が統一されたドキュメントが生成される
 
+**Plans:** 2 plans in 2 waves
+
+Plans:
+- [ ] 06-01-PLAN.md — LLM Client & Types Foundation (OpenAI SDK, schemas, prompts)
+- [ ] 06-02-PLAN.md — LLM Editor & CLI Integration (batch processing, caching)
+
 **Dependencies:** Phase 5 (フォールバック確認後)
 
 ---
