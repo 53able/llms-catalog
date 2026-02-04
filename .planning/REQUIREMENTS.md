@@ -24,8 +24,8 @@ Requirements for initial release (React.js 単体で検証)。
 
 - [x] **CTXT-01**: IndexGraph でリンク索引（段階開示の土台）を生成できる
 - [x] **CTXT-02**: ContextPackager で IR から「最小高信号」パケットを生成できる
-- [ ] **CTXT-03**: ContextBudgeter でトークン予算内に収められる
-- [ ] **CTXT-04**: 機密情報（API キー等）を Redactor で除去できる
+- [x] **CTXT-03**: ContextBudgeter でトークン予算内に収められる
+- [x] **CTXT-04**: 機密情報（API キー等）を Redactor で除去できる
 
 ### LLM Integration
 
@@ -102,8 +102,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EXTR-04 | Phase 2: Markdown Extraction | Complete |
 | CTXT-01 | Phase 3: Context Indexing | Complete |
 | CTXT-02 | Phase 3: Context Indexing | Complete |
-| CTXT-03 | Phase 4: Context Optimization | Pending |
-| CTXT-04 | Phase 4: Context Optimization | Pending |
+| CTXT-03 | Phase 4: Context Optimization | Complete |
+| CTXT-04 | Phase 4: Context Optimization | Complete |
 | LLM-04 | Phase 5: Graceful Degradation | Pending |
 | LLM-01 | Phase 6: LLM Editor Integration | Pending |
 | LLM-02 | Phase 6: LLM Editor Integration | Pending |
@@ -125,4 +125,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-04*
-*Last updated: 2026-02-05 after Phase 3 completion*
+*Last updated: 2026-02-05 after Phase 4 completion*
