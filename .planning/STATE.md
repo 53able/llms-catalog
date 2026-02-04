@@ -1,8 +1,8 @@
 # Project State: llms-catalog-generator
 
 **Status:** Active
-**Current Phase:** Phase 3 - Context Indexing (In Progress)
-**Last Updated:** 2026-02-04
+**Current Phase:** Phase 4 - Context Optimization (Pending)
+**Last Updated:** 2026-02-05
 
 ## Project Reference
 
@@ -10,7 +10,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Extractor が抽出した事実を、LLM が読みやすい形に変換する — LLM は編集者であり、事実の創作はしない
 
-**Current focus:** Phase 3 Plan 02 Complete - ContextPackager and CLI integration
+**Current focus:** Phase 3 Complete - IndexGraph and ContextPackager with link detection (limitation: URL-to-path mapping deferred to v1.x)
 
 ## Progress
 
@@ -18,14 +18,14 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 |-------|--------|---------|-----------|
 | Phase 1: Project Foundation | ✓ Complete | 2026-02-04 | 2026-02-04 |
 | Phase 2: Markdown Extraction | ✓ Complete | 2026-02-04 | 2026-02-04 |
-| Phase 3: Context Indexing | In Progress | 2026-02-04 | - |
+| Phase 3: Context Indexing | ✓ Complete | 2026-02-04 | 2026-02-05 |
 | Phase 4: Context Optimization | Pending | - | - |
 | Phase 5: Graceful Degradation | Pending | - | - |
 | Phase 6: LLM Editor Integration | Pending | - | - |
 | Phase 7: Output Generation | Pending | - | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** ████████░░░░░░░░░░░░ 8/9 plans (Phase 1: 3/3 ✓, Phase 2: 3/3 ✓, Phase 3: 2/3)
+**Progress:** ████████░░░░░░░░░░░░ 9/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓)
 
 ## Phase 1 Plans
 
@@ -49,8 +49,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Plan | Status | Completed |
 |------|--------|-----------|
 | 03-01: IndexGraph Foundation | ✓ Complete | 2026-02-04 |
-| 03-02: ContextPacket Builder | ✓ Complete | 2026-02-04 |
-| 03-03: Index Persistence | Pending | - |
+| 03-02: ContextPackager & CLI Integration | ✓ Complete | 2026-02-04 |
 
 ## Phase 1 Requirements
 
