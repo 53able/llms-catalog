@@ -25,25 +25,25 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Phase 7: Output Generation | Pending | - | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** █░░░░░░░░░░░░░░░░░░░ 1/9 plans (Phase 1: 1/3)
+**Progress:** ██░░░░░░░░░░░░░░░░░░ 2/9 plans (Phase 1: 2/3)
 
 ## Phase 1 Plans
 
 | Plan | Status | Completed |
 |------|--------|-----------|
 | 01-01: TypeScript Project Initialization | ✓ Complete | 2026-02-04 |
-| 01-02: CLI Entry Point & repos.yaml | Pending | - |
-| 01-03: Environment & Validation | Pending | - |
+| 01-02: Configuration & Git Checkout | ✓ Complete | 2026-02-04 |
+| 01-03: CLI Entry Point | Pending | - |
 
 ## Phase 1 Requirements
 
 | Requirement | Status | Notes |
 |-------------|--------|-------|
-| INFR-01: CLI エントリーポイント | Pending | Planned in 01-02 |
-| CONF-01: repos.yaml 定義 | Pending | Planned in 01-02 |
-| CONF-02: Zod バリデーション | Pending | Planned in 01-03 |
-| CONF-03: 環境変数設定 | Pending | Planned in 01-03 |
-| EXTR-01: Git shallow clone | Pending | Planned in 01-03 |
+| INFR-01: CLI エントリーポイント | Pending | Planned in 01-03 |
+| CONF-01: repos.yaml 定義 | ✓ Complete | Implemented in 01-02 (schema.ts) |
+| CONF-02: Zod バリデーション | ✓ Complete | Implemented in 01-02 (schema.ts, loader.ts) |
+| CONF-03: 環境変数設定 | ✓ Complete | Implemented in 01-02 (env.ts) |
+| EXTR-01: Git shallow clone | ✓ Complete | Implemented in 01-02 (checkout.ts) |
 
 ## Decisions
 
@@ -51,17 +51,20 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 |----|----------|--------|------|
 | esm-first | type: module with NodeNext | Modern Node.js standard | 01-01 |
 | result-pattern | Result<T, E> over exceptions | Type-safe error handling | 01-01 |
+| simple-git-named | Named import for simple-git | ESM compatibility | 01-02 |
+| zod-coerce | z.coerce.number() for env vars | String→number conversion | 01-02 |
+| shallow-clone | fetch + reset for updates | Faster than re-clone | 01-02 |
 
 ## Active Work
 
-**Last completed:** 01-01-PLAN.md - TypeScript Project Initialization
-- Commits: `43b98ee`, `94b67e9`
-- Files: package.json, tsconfig.json, src/types/*
+**Last completed:** 01-02-PLAN.md - Configuration & Git Checkout
+- Commits: `d780655`, `753c424`
+- Files: src/config/*, src/git/checkout.ts
 
 ## Session Continuity
 
 Last session: 2026-02-04
-Stopped at: Completed 01-01-PLAN.md
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None
 
 ## Blockers
@@ -70,7 +73,7 @@ None.
 
 ## Notes
 
-Phase 1 Plan 01 complete. Ready for Plan 02 (CLI entry point and repos.yaml).
+Phase 1 Plan 02 complete. Configuration layer and Git checkout ready. Plan 03 (CLI entry point) is next.
 
 ---
 *State updated: 2026-02-04*
