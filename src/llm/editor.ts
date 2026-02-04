@@ -38,32 +38,32 @@ import { logger } from '../utils/logger.js';
 // =============================================================================
 
 /**
- * Extract plain text content from a ContextPacket.
- * Converts IR content nodes to plain text for LLM processing.
+ * Extract plain text from content nodes recursively.
  */
-function extractPlainText(packet: ContextPacket): string {
+function extractContentText(content: ContextPacket['content']): string[] {
   const lines: string[] = [];
 
-  for (const node of packet.content) {
+  for (const node of content) {
     switch (node.type) {
       case 'paragraph':
         lines.push(node.text);
         break;
-      case 'heading':
-        lines.push(`${'#'.repeat(node.level)} ${node.text}`);
-        break;
-      case 'code':
+      case 'codeBlock':
         // Include code with language hint but don't over-emphasize
         lines.push(`\`\`\`${node.language || ''}\n${node.code}\n\`\`\``);
         break;
       case 'list':
         for (const item of node.items) {
           const prefix = node.ordered ? '1.' : '-';
-          lines.push(`${prefix} ${item.text}`);
+          // Extract text from list item content recursively
+          const itemText = extractContentText(item.content).join(' ');
+          lines.push(`${prefix} ${itemText}`);
         }
         break;
       case 'blockquote':
-        lines.push(`> ${node.text}`);
+        // Extract text from blockquote content recursively
+        const quoteText = extractContentText(node.content).join(' ');
+        lines.push(`> ${quoteText}`);
         break;
       case 'table':
         // Simple table representation
@@ -77,7 +77,15 @@ function extractPlainText(packet: ContextPacket): string {
     }
   }
 
-  return lines.join('\n\n');
+  return lines;
+}
+
+/**
+ * Extract plain text content from a ContextPacket.
+ * Converts IR content nodes to plain text for LLM processing.
+ */
+function extractPlainText(packet: ContextPacket): string {
+  return extractContentText(packet.content).join('\n\n');
 }
 
 /**

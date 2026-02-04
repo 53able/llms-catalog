@@ -1,12 +1,12 @@
 /**
  * llms-txt-writer
  *
- * Generates minimal llms.txt output without LLM summaries:
+ * Generates llms.txt output with optional LLM summaries:
  * - Groups packets by category
  * - Uses packet titles as link descriptions
- * - Outputs relative paths for links
+ * - Includes LLM-generated summaries when available
  *
- * Format (per 05-CONTEXT.md GA-02):
+ * Format:
  * ```
  * # {RepoName}
  *
@@ -14,11 +14,12 @@
  *
  * ## {Category}
  *
- * - [{title}]({path}): {title}
+ * - [{title}]({path}): {summary or title}
  * ```
  */
 
 import type { ContextPacket } from '../indexer/types.js';
+import type { LLMPacketResult } from '../llm/types.js';
 
 // =============================================================================
 // Types
@@ -30,6 +31,8 @@ export interface LlmsTxtOptions {
   repoName: string;
   /** Repository description (optional) */
   description?: string;
+  /** LLM results for summaries (optional) */
+  llmResults?: Map<string, LLMPacketResult>;
 }
 
 /** Result of llms.txt generation */
@@ -44,6 +47,8 @@ export interface LlmsTxtResult {
     categoryCount: number;
     /** Packets per category */
     packetsPerCategory: Record<string, number>;
+    /** Packets with LLM summaries */
+    withSummaries: number;
   };
 }
 
@@ -94,6 +99,22 @@ function sortPackets(packets: ContextPacket[]): ContextPacket[] {
   return [...packets].sort((a, b) => a.title.localeCompare(b.title));
 }
 
+/**
+ * Get description for a packet - uses LLM summary if available, otherwise title.
+ */
+function getPacketDescription(
+  packet: ContextPacket,
+  llmResults?: Map<string, LLMPacketResult>
+): string {
+  if (llmResults) {
+    const result = llmResults.get(packet.id);
+    if (result?.success && result.output?.summary) {
+      return result.output.summary;
+    }
+  }
+  return packet.title;
+}
+
 // =============================================================================
 // Main Function
 // =============================================================================
@@ -104,7 +125,7 @@ function sortPackets(packets: ContextPacket[]): ContextPacket[] {
  * Format:
  * - Header with repo name and description
  * - Sections for each category
- * - Links with packet titles as descriptions
+ * - Links with LLM summaries (if available) or packet titles
  *
  * @param packets Array of context packets to include
  * @param options Generation options
@@ -114,7 +135,7 @@ export function generateLlmsTxt(
   packets: ContextPacket[],
   options: LlmsTxtOptions
 ): LlmsTxtResult {
-  const { repoName, description } = options;
+  const { repoName, description, llmResults } = options;
   const lines: string[] = [];
 
   // Header
@@ -129,6 +150,7 @@ export function generateLlmsTxt(
 
   // Statistics
   const packetsPerCategory: Record<string, number> = {};
+  let withSummaries = 0;
 
   // Generate sections
   for (const category of categories) {
@@ -141,9 +163,13 @@ export function generateLlmsTxt(
 
     // Links
     for (const packet of sortedPackets) {
-      // Use packet.id as path (e.g., "/hooks/use-state")
-      // Use packet.title as both link text and description
-      lines.push(`- [${packet.title}](${packet.id}): ${packet.title}`);
+      const desc = getPacketDescription(packet, llmResults);
+      lines.push(`- [${packet.title}](${packet.id}): ${desc}`);
+
+      // Track summaries
+      if (llmResults?.get(packet.id)?.success) {
+        withSummaries++;
+      }
     }
 
     lines.push('');
@@ -158,6 +184,7 @@ export function generateLlmsTxt(
       totalPackets: packets.length,
       categoryCount: categories.length,
       packetsPerCategory,
+      withSummaries,
     },
   };
 }

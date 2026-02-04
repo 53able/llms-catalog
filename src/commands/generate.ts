@@ -10,6 +10,8 @@ import {
 import { buildIndexGraph, packageContext } from '../indexer/index.js';
 import { applyBudget, redactContent } from '../optimizer/index.js';
 import { generateLlmsTxt } from '../output/index.js';
+import { createLLMEditor } from '../llm/index.js';
+import type { LLMPacketResult } from '../llm/index.js';
 import { isErr } from '../types/index.js';
 import { logger } from '../utils/logger.js';
 
@@ -27,6 +29,7 @@ export async function generate(options: GenerateOptions): Promise<void> {
     model: env.LLMS_MODEL,
     concurrency: env.LLMS_CONCURRENCY,
     cacheDir: env.LLMS_CACHE_DIR,
+    skipLLM: env.LLMS_SKIP_LLM,
   });
 
   // Load and validate repos.yaml
@@ -170,7 +173,44 @@ export async function generate(options: GenerateOptions): Promise<void> {
       await writeFile(packetsPath, JSON.stringify(finalPackets, null, 2));
       logger.info(`Packets saved to ${packetsPath}`);
 
-      // Step 9: Generate llms.txt output
+      // Step 9: LLM Processing (if not skipped)
+      let llmResults: Map<string, LLMPacketResult> | undefined;
+
+      if (!env.LLMS_SKIP_LLM) {
+        logger.info('Starting LLM processing...');
+
+        const editor = createLLMEditor({
+          repoName: repo.name,
+          cacheDir: env.LLMS_CACHE_DIR,
+          model: env.LLMS_MODEL,
+          concurrency: env.LLMS_CONCURRENCY,
+          maxRetries: env.LLMS_MAX_RETRIES,
+          timeoutMs: env.LLMS_TIMEOUT_MS,
+          apiKey: env.LLMS_API_KEY,
+        });
+
+        if (editor) {
+          // Load cache
+          await editor.loadCache();
+
+          // Process packets
+          llmResults = await editor.processPackets(finalPackets);
+
+          // Save cache
+          await editor.saveCache();
+
+          // Log results
+          const successful = [...llmResults.values()].filter((r) => r.success).length;
+          const fromCache = [...llmResults.values()].filter((r) => r.fromCache).length;
+          logger.info(`LLM processing complete: ${successful}/${finalPackets.length} successful (${fromCache} from cache)`);
+        } else {
+          logger.warn('LLM editor not available (missing API key?)');
+        }
+      } else {
+        logger.info('LLM processing skipped (LLMS_SKIP_LLM=true)');
+      }
+
+      // Step 10: Generate llms.txt output
       logger.info('Generating llms.txt...');
       const outputDir = join(env.LLMS_OUTPUT_DIR, repo.name);
       await mkdir(outputDir, { recursive: true });
@@ -178,6 +218,7 @@ export async function generate(options: GenerateOptions): Promise<void> {
       const llmsTxtResult = generateLlmsTxt(finalPackets, {
         repoName: repo.name,
         description: repo.metadata?.description,
+        llmResults,
       });
 
       const llmsTxtPath = join(outputDir, 'llms.txt');
@@ -185,6 +226,7 @@ export async function generate(options: GenerateOptions): Promise<void> {
       logger.info(`llms.txt saved to ${llmsTxtPath}`, {
         packets: llmsTxtResult.stats.totalPackets,
         categories: llmsTxtResult.stats.categoryCount,
+        withSummaries: llmsTxtResult.stats.withSummaries,
       });
 
       // Summary output
@@ -198,6 +240,12 @@ export async function generate(options: GenerateOptions): Promise<void> {
       console.log(`  Tokens: ${budgetResult.totalTokens.toLocaleString()}/${env.LLMS_TOKEN_BUDGET.toLocaleString()} (${(budgetResult.budgetUtilization * 100).toFixed(1)}% budget)`);
       if (redactionResult.stats.totalRedactions > 0) {
         console.log(`  Redactions: ${redactionResult.stats.totalRedactions}`);
+      }
+      if (llmResults) {
+        const successful = [...llmResults.values()].filter((r) => r.success).length;
+        console.log(`  LLM Summaries: ${successful}/${finalPackets.length}`);
+      } else {
+        console.log(`  LLM Summaries: skipped`);
       }
       console.log(`  Output: ${llmsTxtPath} (${llmsTxtResult.stats.categoryCount} categories)`);
 
@@ -223,5 +271,6 @@ export async function generate(options: GenerateOptions): Promise<void> {
   console.log(`  IR files: ${env.LLMS_CACHE_DIR}/*/ir.json`);
   console.log(`  Index graphs: ${env.LLMS_CACHE_DIR}/*/index-graph.json`);
   console.log(`  Packets: ${env.LLMS_CACHE_DIR}/*/packets.json (optimized)`);
+  console.log(`  LLM cache: ${env.LLMS_CACHE_DIR}/*/llm-cache.json`);
   console.log(`  Output: ${env.LLMS_OUTPUT_DIR}/*/llms.txt`);
 }
