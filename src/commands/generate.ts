@@ -9,7 +9,7 @@ import {
 } from '../extractor/index.js';
 import { buildIndexGraph, packageContext } from '../indexer/index.js';
 import { applyBudget, redactContent } from '../optimizer/index.js';
-import { generateLlmsTxt } from '../output/index.js';
+import { generateLlmsTxt, generateLlmsFull, generateIndexMd } from '../output/index.js';
 import { createLLMEditor } from '../llm/index.js';
 import type { LLMPacketResult } from '../llm/index.js';
 import { isErr } from '../types/index.js';
@@ -133,7 +133,9 @@ export async function generate(options: GenerateOptions): Promise<void> {
 
       // Step 5: Package context
       logger.info('Packaging context...');
-      const packageResult = packageContext(buildResult.root, graphResult.graph);
+      const packageResult = packageContext(buildResult.root, graphResult.graph, {
+        optionalCategories: repo.optionalCategories,
+      });
       logger.info(`  Packets: ${packageResult.stats.totalPackets}`);
       logger.info(`  Split documents: ${packageResult.stats.splitDocuments}`);
       logger.info(`  Average packet size: ${packageResult.stats.averagePacketSize} words`);
@@ -229,6 +231,74 @@ export async function generate(options: GenerateOptions): Promise<void> {
         withSummaries: llmsTxtResult.stats.withSummaries,
       });
 
+      // Step 11: Generate llms-full.txt (non-optional content)
+      logger.info('Generating llms-full.txt...');
+      const llmsFullResult = generateLlmsFull(finalPackets, {
+        repoName: repo.name,
+        description: repo.metadata?.description,
+        orderedPacketIds: llmsTxtResult.orderedPacketIds,
+        includeOptional: false,
+      });
+
+      const llmsFullPath = join(outputDir, 'llms-full.txt');
+      await writeFile(llmsFullPath, llmsFullResult.content);
+
+      // Size limit check (2MB = 2,097,152 bytes)
+      const LLMS_FULL_SIZE_LIMIT = 2 * 1024 * 1024;
+      if (llmsFullResult.sizeBytes > LLMS_FULL_SIZE_LIMIT) {
+        logger.warn(`llms-full.txt exceeds 2MB limit`, {
+          size: `${(llmsFullResult.sizeBytes / 1024 / 1024).toFixed(2)}MB`,
+          limit: '2MB',
+        });
+      }
+
+      logger.info(`llms-full.txt saved to ${llmsFullPath}`, {
+        packets: llmsFullResult.stats.totalPackets,
+        size: `${(llmsFullResult.sizeBytes / 1024 / 1024).toFixed(2)}MB`,
+        words: llmsFullResult.stats.totalWordCount,
+      });
+
+      // Step 12: Generate llms-full-optional.txt (all content)
+      logger.info('Generating llms-full-optional.txt...');
+      const llmsFullOptionalResult = generateLlmsFull(finalPackets, {
+        repoName: repo.name,
+        description: repo.metadata?.description,
+        orderedPacketIds: llmsTxtResult.orderedPacketIds,
+        includeOptional: true,
+      });
+
+      const llmsFullOptionalPath = join(outputDir, 'llms-full-optional.txt');
+      await writeFile(llmsFullOptionalPath, llmsFullOptionalResult.content);
+
+      // Size limit check (5MB = 5,242,880 bytes)
+      const LLMS_FULL_OPTIONAL_SIZE_LIMIT = 5 * 1024 * 1024;
+      if (llmsFullOptionalResult.sizeBytes > LLMS_FULL_OPTIONAL_SIZE_LIMIT) {
+        logger.warn(`llms-full-optional.txt exceeds 5MB limit`, {
+          size: `${(llmsFullOptionalResult.sizeBytes / 1024 / 1024).toFixed(2)}MB`,
+          limit: '5MB',
+        });
+      }
+
+      logger.info(`llms-full-optional.txt saved to ${llmsFullOptionalPath}`, {
+        packets: llmsFullOptionalResult.stats.totalPackets,
+        optionalPackets: llmsFullOptionalResult.stats.optionalPackets,
+        size: `${(llmsFullOptionalResult.sizeBytes / 1024 / 1024).toFixed(2)}MB`,
+      });
+
+      // Step 13: Generate index.md
+      logger.info('Generating index.md...');
+      const indexMdResult = generateIndexMd(finalPackets, graphResult.graph, {
+        repoName: repo.name,
+        description: repo.metadata?.description,
+      });
+
+      const indexMdPath = join(outputDir, 'index.md');
+      await writeFile(indexMdPath, indexMdResult.content);
+      logger.info(`index.md saved to ${indexMdPath}`, {
+        categories: indexMdResult.stats.categoryCount,
+        quickLinks: indexMdResult.stats.quickLinksCount,
+      });
+
       // Summary output
       console.log(`\n${repo.name}:`);
       console.log(`  Files: ${stats.successCount}/${stats.totalFiles}`);
@@ -247,7 +317,11 @@ export async function generate(options: GenerateOptions): Promise<void> {
       } else {
         console.log(`  LLM Summaries: skipped`);
       }
-      console.log(`  Output: ${llmsTxtPath} (${llmsTxtResult.stats.categoryCount} categories)`);
+      console.log(`  Output:`);
+      console.log(`    - ${llmsTxtPath} (${llmsTxtResult.stats.categoryCount} categories)`);
+      console.log(`    - ${llmsFullPath} (${(llmsFullResult.sizeBytes / 1024).toFixed(1)}KB)`);
+      console.log(`    - ${llmsFullOptionalPath} (${(llmsFullOptionalResult.sizeBytes / 1024).toFixed(1)}KB)`);
+      console.log(`    - ${indexMdPath}`);
 
     } catch (error) {
       if (error instanceof ThresholdExceededError) {
@@ -272,5 +346,9 @@ export async function generate(options: GenerateOptions): Promise<void> {
   console.log(`  Index graphs: ${env.LLMS_CACHE_DIR}/*/index-graph.json`);
   console.log(`  Packets: ${env.LLMS_CACHE_DIR}/*/packets.json (optimized)`);
   console.log(`  LLM cache: ${env.LLMS_CACHE_DIR}/*/llm-cache.json`);
-  console.log(`  Output: ${env.LLMS_OUTPUT_DIR}/*/llms.txt`);
+  console.log(`  Output: ${env.LLMS_OUTPUT_DIR}/*/`);
+  console.log(`    - llms.txt (link list)`);
+  console.log(`    - llms-full.txt (full content, ≤2MB target)`);
+  console.log(`    - llms-full-optional.txt (all content, ≤5MB target)`);
+  console.log(`    - index.md (documentation index)`);
 }

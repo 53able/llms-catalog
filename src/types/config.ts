@@ -6,6 +6,8 @@ export interface Repository {
   docs_path: string;
   extractors: ('markdown' | 'typedoc' | 'openapi')[];
   internalDomains?: string[];
+  /** Categories to mark as optional (excluded from llms-full.txt) */
+  optionalCategories?: string[];
   metadata?: {
     description?: string;
     website?: string;
