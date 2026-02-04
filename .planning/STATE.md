@@ -1,7 +1,7 @@
 # Project State: llms-catalog-generator
 
 **Status:** Active
-**Current Phase:** Phase 4 - Context Optimization (Complete)
+**Current Phase:** Phase 5 - Graceful Degradation (In Progress)
 **Last Updated:** 2026-02-05
 
 ## Project Reference
@@ -10,7 +10,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Extractor が抽出した事実を、LLM が読みやすい形に変換する — LLM は編集者であり、事実の創作はしない
 
-**Current focus:** Phase 4 Complete - Optimization pipeline (budget + redaction) integrated into CLI
+**Current focus:** Phase 5 Plan 01 Complete - Minimal llms.txt output with category-grouped links
 
 ## Progress
 
@@ -20,12 +20,12 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Phase 2: Markdown Extraction | ✓ Complete | 2026-02-04 | 2026-02-04 |
 | Phase 3: Context Indexing | ✓ Complete | 2026-02-04 | 2026-02-05 |
 | Phase 4: Context Optimization | ✓ Complete | 2026-02-05 | 2026-02-05 |
-| Phase 5: Graceful Degradation | Pending | - | - |
+| Phase 5: Graceful Degradation | In Progress | 2026-02-05 | - |
 | Phase 6: LLM Editor Integration | Pending | - | - |
 | Phase 7: Output Generation | Pending | - | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** ███████████░░░░░░░░░ 11/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓)
+**Progress:** ████████████░░░░░░░░ 12/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓, Phase 5: 1/1)
 
 ## Phase 1 Plans
 
@@ -57,6 +57,12 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 |------|--------|-----------|
 | 04-01: ContextBudgeter Foundation | ✓ Complete | 2026-02-05 |
 | 04-02: Redactor & CLI Integration | ✓ Complete | 2026-02-05 |
+
+## Phase 5 Plans
+
+| Plan | Status | Completed |
+|------|--------|-----------|
+| 05-01: Graceful Degradation (LLM-04) | ✓ Complete | 2026-02-05 |
 
 ## Phase 1 Requirements
 
@@ -104,17 +110,20 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | standard-patterns | 7 regex patterns for sensitive data | AWS, GitHub PAT, JWT, private keys, env secrets, Slack | 04-02 |
 | recursive-redaction | Traverse all IR content nodes | Handle nested lists, blockquotes, inline code | 04-02 |
 | redact-after-budget | Process only included packets | Efficiency - don't redact excluded content | 04-02 |
+| skip-llm-coerce | z.coerce.boolean() for LLMS_SKIP_LLM | Handles string env vars ("true", "1" → true) | 05-01 |
+| packet-title-desc | Packet titles as link descriptions | Redundant but provides minimal context | 05-01 |
+| category-sort-general | Category alphabetical sort, General last | User-friendly output organization | 05-01 |
 
 ## Active Work
 
-**Last completed:** 04-02-PLAN.md - Redactor & CLI Integration
-- Commits: `01428a8`, `979aa96`
-- Files: src/optimizer/redactor.ts, src/optimizer/index.ts, src/commands/generate.ts
+**Last completed:** 05-01-PLAN.md - Graceful Degradation
+- Commits: `fd4b41b`, `ca86cc7`, `b0188ec`
+- Files: src/output/llms-txt-writer.ts, src/output/index.ts, src/commands/generate.ts, src/types/config.ts, src/config/env.ts
 
 ## Session Continuity
 
 Last session: 2026-02-05
-Stopped at: Completed 04-02-PLAN.md (Phase 4 Complete)
+Stopped at: Completed 05-01-PLAN.md (Phase 5 Plan 01 Complete)
 Resume file: None
 
 ## Blockers
@@ -123,14 +132,14 @@ None.
 
 ## Notes
 
-Phase 4 Complete! Context Optimization:
-- Budget enforcement: LLMS_TOKEN_BUDGET env var (default 100000)
-- Priority-based exclusion: inboundLinkCount sorting
-- Sensitive data redaction: 7 standard patterns (AWS, GitHub PAT, JWT, etc.)
-- CLI integration: Full optimization pipeline with stats logging
-- Verified: Budget exclusion works with low budget (10k test)
+Phase 5 Plan 01 Complete! Graceful Degradation:
+- LLMS_SKIP_LLM env var added (default: false, used in Phase 6)
+- llms-txt-writer with category grouping and alphabetical sorting
+- Output: output/{repo}/llms.txt with category sections
+- React repo: 709 packets across 6 categories
+- Format: # Repo > desc ## Category - [title](path): title
 
-Ready for Phase 5: Graceful Degradation.
+Phase 5 has only 1 plan. Ready for Phase 6: LLM Editor Integration.
 
 ---
 *State updated: 2026-02-05*
