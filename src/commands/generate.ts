@@ -1,5 +1,11 @@
+import { join } from 'node:path';
 import { loadReposConfig, loadEnv } from '../config/index.js';
 import { checkout } from '../git/checkout.js';
+import {
+  buildDocumentTree,
+  persistIR,
+  ThresholdExceededError,
+} from '../extractor/index.js';
 import { isErr } from '../types/index.js';
 import { logger } from '../utils/logger.js';
 
@@ -41,10 +47,11 @@ export async function generate(options: GenerateOptions): Promise<void> {
     return;
   }
 
-  // Checkout each repository
+  // Process each repository
   for (const repo of config.repositories) {
     logger.info(`Processing repository: ${repo.name}`);
 
+    // Step 1: Checkout repository
     const checkoutResult = await checkout(repo, {
       cacheDir: env.LLMS_CACHE_DIR,
     });
@@ -56,13 +63,79 @@ export async function generate(options: GenerateOptions): Promise<void> {
       continue; // Continue with other repos
     }
 
-    const { path, wasUpdated } = checkoutResult.data;
+    const { path: repoPath, wasUpdated } = checkoutResult.data;
     logger.info(`Checkout complete: ${repo.name}`, {
-      path,
+      path: repoPath,
       action: wasUpdated ? 'updated' : 'cloned',
     });
+
+    // Step 2: Extract markdown documentation
+    const docsPath = join(repoPath, repo.docs_path || '');
+    logger.info(`Extracting documentation from: ${docsPath}`);
+
+    try {
+      const buildResult = await buildDocumentTree(docsPath);
+
+      // Log extraction stats
+      const { stats } = buildResult;
+      logger.info(`Extraction complete: ${repo.name}`, {
+        files: stats.totalFiles,
+        success: stats.successCount,
+        failures: stats.failureCount,
+        words: stats.totalWordCount,
+        sections: stats.totalSections,
+      });
+
+      // Log any errors
+      if (buildResult.errors.length > 0) {
+        for (const error of buildResult.errors) {
+          logger.warn(`Parse error in ${error.path}`, {
+            message: error.message,
+          });
+        }
+      }
+
+      // Step 3: Persist IR to disk
+      const irPath = join(repoPath, 'ir.json');
+      const persistResult = await persistIR(buildResult.root, irPath);
+
+      if (isErr(persistResult)) {
+        logger.error(`Failed to persist IR for ${repo.name}`, {
+          error: persistResult.error.message,
+        });
+        continue;
+      }
+
+      logger.info(`IR persisted: ${repo.name}`, {
+        path: irPath,
+        wordCount: buildResult.root.wordCount,
+        documentCount: buildResult.root.children.length,
+      });
+
+      // Summary output
+      console.log(`\n${repo.name}:`);
+      console.log(`  Files: ${stats.successCount}/${stats.totalFiles}`);
+      console.log(`  Words: ${stats.totalWordCount.toLocaleString()}`);
+      console.log(`  Sections: ${stats.totalSections}`);
+      console.log(`  IR: ${irPath}`);
+
+    } catch (error) {
+      if (error instanceof ThresholdExceededError) {
+        logger.error(`Extraction aborted for ${repo.name}`, {
+          failureRate: error.stats.failureRate,
+          failures: error.stats.failureCount,
+          total: error.stats.totalFiles,
+        });
+        console.error(`\n${repo.name}: Extraction aborted (${(error.stats.failureRate * 100).toFixed(0)}% failure rate)`);
+      } else {
+        logger.error(`Unexpected error processing ${repo.name}`, {
+          error: (error as Error).message,
+        });
+      }
+      continue;
+    }
   }
 
   logger.info('Generate complete');
-  console.log(`\nRepositories available in ${env.LLMS_CACHE_DIR}/`);
+  console.log(`\nGeneration complete. IR files available in ${env.LLMS_CACHE_DIR}/*/ir.json`);
 }

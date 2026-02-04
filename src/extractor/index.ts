@@ -6,6 +6,8 @@
  * Exports parser and transformation utilities for Markdown extraction.
  */
 
+import { writeFile, mkdir } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { parseMarkdown, type ParseError } from './parser.js';
 import { buildSectionTree } from './section-builder.js';
 import { IRDocumentSchema } from '../ir/schema.js';
@@ -113,6 +115,60 @@ export function extractDocuments(
   }
 
   return { results, errors };
+}
+
+// =============================================================================
+// IR Persistence
+// =============================================================================
+
+/** Options for persisting IR to disk */
+export interface PersistOptions {
+  /** Pretty print JSON (default: true in development, false otherwise) */
+  prettyPrint?: boolean;
+}
+
+/**
+ * Persist an IR document to a JSON file
+ *
+ * @param document - The IR document to persist
+ * @param outputPath - Path to write the JSON file
+ * @param options - Persistence options
+ * @returns Result with the output path or error
+ *
+ * @example
+ * ```typescript
+ * const result = await persistIR(document, '.cache/react/ir.json');
+ * if (result.success) {
+ *   console.log('Saved to:', result.data);
+ * }
+ * ```
+ */
+export async function persistIR(
+  document: IRDocument,
+  outputPath: string,
+  options: PersistOptions = {}
+): Promise<Result<string, { message: string }>> {
+  const { prettyPrint = process.env.NODE_ENV !== 'production' } = options;
+
+  try {
+    // Ensure directory exists
+    const dir = dirname(outputPath);
+    await mkdir(dir, { recursive: true });
+
+    // Serialize to JSON
+    const json = prettyPrint
+      ? JSON.stringify(document, null, 2)
+      : JSON.stringify(document);
+
+    // Write to file
+    await writeFile(outputPath, json, 'utf-8');
+
+    return ok(outputPath);
+  } catch (error) {
+    return err({
+      message: `Failed to persist IR: ${(error as Error).message}`,
+    });
+  }
 }
 
 // =============================================================================
