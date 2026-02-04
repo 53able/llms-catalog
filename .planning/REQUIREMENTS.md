@@ -9,13 +9,13 @@ Requirements for initial release (React.js 単体で検証)。
 
 ### Configuration
 
-- [ ] **CONF-01**: repos.yaml で対象 OSS を宣言的に定義できる
-- [ ] **CONF-02**: Zod スキーマで repos.yaml をバリデーションできる
-- [ ] **CONF-03**: 環境変数で LLM モデル・並列数・サイズ制限を設定できる
+- [x] **CONF-01**: repos.yaml で対象 OSS を宣言的に定義できる
+- [x] **CONF-02**: Zod スキーマで repos.yaml をバリデーションできる
+- [x] **CONF-03**: 環境変数で LLM モデル・並列数・サイズ制限を設定できる
 
 ### Extraction
 
-- [ ] **EXTR-01**: Git リポジトリを shallow clone で checkout できる
+- [x] **EXTR-01**: Git リポジトリを shallow clone で checkout できる
 - [ ] **EXTR-02**: Markdown Extractor が unified/remark で AST 解析できる
 - [ ] **EXTR-03**: ドキュメント構造を IR（中間表現）に正規化できる
 - [ ] **EXTR-04**: IR スキーマを Zod で定義・検証できる
@@ -45,7 +45,7 @@ Requirements for initial release (React.js 単体で検証)。
 
 ### Infrastructure
 
-- [ ] **INFR-01**: CLI エントリーポイントで全処理を実行できる
+- [x] **INFR-01**: CLI エントリーポイントで全処理を実行できる
 - [ ] **INFR-02**: GitHub Actions で自動ビルドできる
 - [ ] **INFR-03**: 再実行しても差分が安定している（決定論的生成）
 
@@ -93,10 +93,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CONF-01 | Phase 1: Project Foundation | Pending |
-| CONF-02 | Phase 1: Project Foundation | Pending |
-| CONF-03 | Phase 1: Project Foundation | Pending |
-| EXTR-01 | Phase 1: Project Foundation | Pending |
+| CONF-01 | Phase 1: Project Foundation | Complete |
+| CONF-02 | Phase 1: Project Foundation | Complete |
+| CONF-03 | Phase 1: Project Foundation | Complete |
+| EXTR-01 | Phase 1: Project Foundation | Complete |
 | EXTR-02 | Phase 2: Markdown Extraction | Pending |
 | EXTR-03 | Phase 2: Markdown Extraction | Pending |
 | EXTR-04 | Phase 2: Markdown Extraction | Pending |
@@ -114,7 +114,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | OUTP-04 | Phase 7: Output Generation | Pending |
 | OUTP-05 | Phase 7: Output Generation | Pending |
 | OUTP-06 | Phase 7: Output Generation | Pending |
-| INFR-01 | Phase 1: Project Foundation | Pending |
+| INFR-01 | Phase 1: Project Foundation | Complete |
 | INFR-02 | Phase 8: Quality Assurance & CI | Pending |
 | INFR-03 | Phase 8: Quality Assurance & CI | Pending |
 
@@ -125,4 +125,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-04*
-*Last updated: 2026-02-04 after roadmap creation*
+*Last updated: 2026-02-04 after Phase 1 completion*
