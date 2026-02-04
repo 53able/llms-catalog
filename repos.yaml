@@ -10,6 +10,8 @@ repositories:
     docs_path: /
     extractors:
       - markdown
+    internalDomains:
+      - react.dev
     metadata:
       description: "A JavaScript library for building user interfaces"
       website: https://react.dev

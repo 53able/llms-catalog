@@ -6,6 +6,7 @@ export const RepositorySchema = z.object({
   branch: z.string().default('main'),
   docs_path: z.string().default('/'),
   extractors: z.array(z.enum(['markdown', 'typedoc', 'openapi'])).default(['markdown']),
+  internalDomains: z.array(z.string()).default([]),
   metadata: z.object({
     description: z.string().optional(),
     website: z.string().url().optional(),
