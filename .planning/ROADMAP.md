@@ -202,6 +202,11 @@ Plans:
 2. 同一入力で同一出力が生成される（diff なし）
 3. ビルド成果物が GitHub Pages にデプロイされる
 
+**Plans:** 1 plan in 1 wave
+
+Plans:
+- [ ] 08-01-PLAN.md — GitHub Actions CI & GitHub Pages deployment
+
 **Dependencies:** Phase 7 (出力生成完了後)
 
 ---
