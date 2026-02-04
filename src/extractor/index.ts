@@ -11,3 +11,14 @@ export {
   type ParsedMarkdown,
   type ParseError,
 } from './parser.js';
+
+export {
+  transformNode,
+  transformChildren,
+  slugify,
+  countWords,
+  isInternalLink,
+  extractText,
+} from './transformer.js';
+
+export { buildSectionTree } from './section-builder.js';
