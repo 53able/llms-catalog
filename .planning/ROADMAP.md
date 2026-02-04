@@ -37,6 +37,13 @@
 4. 環境変数 `LLMS_MODEL`, `LLMS_CONCURRENCY` を設定できる
 5. React.js リポジトリが .cache/ に shallow clone される
 
+**Plans:** 3 plans in 3 waves
+
+Plans:
+- [ ] 01-01-PLAN.md — Project setup & type foundations
+- [ ] 01-02-PLAN.md — Config layer & Git checkout
+- [ ] 01-03-PLAN.md — CLI entry point & integration
+
 **Dependencies:** None
 
 ---
