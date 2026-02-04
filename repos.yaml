@@ -1,0 +1,15 @@
+# llms-catalog repository configuration
+# See: https://github.com/facebook/react for React.js documentation
+
+version: "1"
+
+repositories:
+  - name: react
+    repo: https://github.com/facebook/react
+    branch: main
+    docs_path: /
+    extractors:
+      - markdown
+    metadata:
+      description: "A JavaScript library for building user interfaces"
+      website: https://react.dev
