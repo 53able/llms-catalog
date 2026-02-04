@@ -126,6 +126,11 @@ Plans:
 1. `LLMS_SKIP_LLM=true` で LLM 呼び出しをスキップできる
 2. LLM なしでも llms.txt のリンク一覧が生成される
 
+**Plans:** 1 plan in 1 wave
+
+Plans:
+- [ ] 05-01-PLAN.md — LLMS_SKIP_LLM env var and basic llms.txt output generation
+
 **Dependencies:** Phase 4 (最適化されたパケットが必要)
 
 ---
