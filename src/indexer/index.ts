@@ -34,3 +34,7 @@ export type {
 // Graph builder
 export { buildIndexGraph } from './graph-builder.js';
 export type { BuildGraphResult } from './graph-builder.js';
+
+// Packager
+export { packageContext } from './packager.js';
+export type { PackageOptions, PackageResult } from './packager.js';
