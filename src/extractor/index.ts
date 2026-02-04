@@ -40,6 +40,7 @@ export interface ExtractionError extends ParseError {
  *
  * @param content - Markdown content to extract
  * @param filePath - Source file path (for error reporting and ID generation)
+ * @param internalDomains - Optional domains to classify as internal links
  * @returns Result containing validated IRDocument or ExtractionError
  *
  * @example
@@ -53,7 +54,8 @@ export interface ExtractionError extends ParseError {
  */
 export function extractDocument(
   content: string,
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): Result<IRDocument, ExtractionError> {
   // Step 1: Parse markdown to AST
   const parseResult = parseMarkdown(content, filePath);
@@ -67,7 +69,7 @@ export function extractDocument(
   const { ast, frontmatter } = parseResult.data;
 
   // Step 2: Build section tree
-  const document = buildSectionTree(ast, frontmatter, filePath);
+  const document = buildSectionTree(ast, frontmatter, filePath, internalDomains);
 
   // Step 3: Validate with Zod schema
   const validationResult = IRDocumentSchema.safeParse(document);

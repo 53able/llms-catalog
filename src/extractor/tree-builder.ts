@@ -57,6 +57,8 @@ export interface BuildOptions extends DiscoveryOptions {
   minFilesForThreshold?: number;
   /** Whether to resolve internal links. Default: true */
   resolveLinks?: boolean;
+  /** Internal domains for link classification */
+  internalDomains?: string[];
 }
 
 /** Result of building a document tree */
@@ -95,6 +97,7 @@ export class ThresholdExceededError extends Error {
  * Normalize an internal link URL
  *
  * Rules:
+ * - Skip absolute URLs (domain-based internal links like https://react.dev/...)
  * - Remove .md extension
  * - Resolve relative paths (../, ./)
  * - Preserve anchors (#section)
@@ -104,6 +107,11 @@ export class ThresholdExceededError extends Error {
  * @returns Normalized URL
  */
 export function normalizeInternalLink(url: string, currentPath: string): string {
+  // Skip absolute URLs (these may be internal domain links like https://react.dev/...)
+  if (/^(https?:)?\/\//.test(url)) {
+    return url;
+  }
+
   // Split off anchor
   const [path, anchor] = url.split('#');
 
@@ -232,6 +240,7 @@ export async function buildDocumentTree(
     failureThreshold = 0.5,
     minFilesForThreshold = 5,
     resolveLinks = true,
+    internalDomains = [],
     ...discoveryOptions
   } = options;
 
@@ -285,7 +294,7 @@ export async function buildDocumentTree(
     }
 
     // Extract document
-    const result = extractDocument(content, file.relativePath);
+    const result = extractDocument(content, file.relativePath, internalDomains);
 
     if (result.success) {
       const document = result.data;

@@ -113,12 +113,14 @@ function findParentIndex(stack: SectionStack[], level: number): number {
  * @param ast - mdast AST root node
  * @param frontmatter - Extracted frontmatter metadata
  * @param filePath - Source file path for traceability
+ * @param internalDomains - Optional domains to classify as internal links
  * @returns IR document with hierarchical sections
  */
 export function buildSectionTree(
   ast: Root,
   frontmatter: Frontmatter,
-  filePath: string
+  filePath: string,
+  internalDomains: string[] = []
 ): IRDocument {
   // Top-level sections
   const rootSections: IRSection[] = [];
@@ -158,7 +160,7 @@ export function buildSectionTree(
       }
     } else {
       // Content node
-      const transformed = transformNode(node as RootContent, filePath);
+      const transformed = transformNode(node as RootContent, filePath, internalDomains);
       if (transformed) {
         if (!hasSeenHeading) {
           // Content before first heading

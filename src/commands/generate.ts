@@ -76,7 +76,9 @@ export async function generate(options: GenerateOptions): Promise<void> {
     logger.info(`Extracting documentation from: ${docsPath}`);
 
     try {
-      const buildResult = await buildDocumentTree(docsPath);
+      const buildResult = await buildDocumentTree(docsPath, {
+        internalDomains: repo.internalDomains,
+      });
 
       // Log extraction stats
       const { stats } = buildResult;
