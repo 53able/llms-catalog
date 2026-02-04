@@ -39,6 +39,8 @@ export interface LlmsTxtOptions {
 export interface LlmsTxtResult {
   /** Generated llms.txt content */
   content: string;
+  /** Packet IDs in the order they appear in llms.txt (for llms-full.txt ordering) */
+  orderedPacketIds: string[];
   /** Statistics for logging */
   stats: {
     /** Total packets included */
@@ -137,6 +139,7 @@ export function generateLlmsTxt(
 ): LlmsTxtResult {
   const { repoName, description, llmResults } = options;
   const lines: string[] = [];
+  const orderedPacketIds: string[] = [];
 
   // Header
   lines.push(`# ${repoName}`);
@@ -165,6 +168,7 @@ export function generateLlmsTxt(
     for (const packet of sortedPackets) {
       const desc = getPacketDescription(packet, llmResults);
       lines.push(`- [${packet.title}](${packet.id}): ${desc}`);
+      orderedPacketIds.push(packet.id);
 
       // Track summaries
       if (llmResults?.get(packet.id)?.success) {
@@ -180,6 +184,7 @@ export function generateLlmsTxt(
 
   return {
     content: lines.join('\n'),
+    orderedPacketIds,
     stats: {
       totalPackets: packets.length,
       categoryCount: categories.length,
