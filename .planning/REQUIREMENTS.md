@@ -29,9 +29,9 @@ Requirements for initial release (React.js 単体で検証)。
 
 ### LLM Integration
 
-- [ ] **LLM-01**: LLM Editor（gpt-5-nano）で要約・表現統一ができる
-- [ ] **LLM-02**: JSON スキーマ出力で LLM の暴走を防止できる
-- [ ] **LLM-03**: Subtractive-only editing を強制できる（情報の追加禁止）
+- [x] **LLM-01**: LLM Editor（gpt-5-nano）で要約・表現統一ができる
+- [x] **LLM-02**: JSON スキーマ出力で LLM の暴走を防止できる
+- [x] **LLM-03**: Subtractive-only editing を強制できる（情報の追加禁止）
 - [x] **LLM-04**: LLM API を切っても最低限の生成ができる（要約なし）
 
 ### Output
@@ -105,9 +105,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CTXT-03 | Phase 4: Context Optimization | Complete |
 | CTXT-04 | Phase 4: Context Optimization | Complete |
 | LLM-04 | Phase 5: Graceful Degradation | Complete |
-| LLM-01 | Phase 6: LLM Editor Integration | Pending |
-| LLM-02 | Phase 6: LLM Editor Integration | Pending |
-| LLM-03 | Phase 6: LLM Editor Integration | Pending |
+| LLM-01 | Phase 6: LLM Editor Integration | Complete |
+| LLM-02 | Phase 6: LLM Editor Integration | Complete |
+| LLM-03 | Phase 6: LLM Editor Integration | Complete |
 | OUTP-01 | Phase 7: Output Generation | Pending |
 | OUTP-02 | Phase 7: Output Generation | Pending |
 | OUTP-03 | Phase 7: Output Generation | Pending |
@@ -125,4 +125,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-04*
-*Last updated: 2026-02-05 after Phase 5 completion*
+*Last updated: 2026-02-05 after Phase 6 completion*
