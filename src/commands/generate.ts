@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { writeFile } from 'node:fs/promises';
 import { loadReposConfig, loadEnv } from '../config/index.js';
 import { checkout } from '../git/checkout.js';
 import {
@@ -6,6 +7,7 @@ import {
   persistIR,
   ThresholdExceededError,
 } from '../extractor/index.js';
+import { buildIndexGraph, packageContext } from '../indexer/index.js';
 import { isErr } from '../types/index.js';
 import { logger } from '../utils/logger.js';
 
@@ -112,12 +114,42 @@ export async function generate(options: GenerateOptions): Promise<void> {
         documentCount: buildResult.root.children.length,
       });
 
+      // Step 4: Build index graph
+      logger.info('Building index graph...');
+      const graphResult = buildIndexGraph(buildResult.root);
+      logger.info(`  Documents: ${graphResult.graph.documentCount}`);
+      logger.info(`  Sections: ${graphResult.graph.sectionCount}`);
+      logger.info(`  Links: ${graphResult.stats.totalInternalLinks} internal, ${graphResult.stats.totalExternalLinks} external`);
+      if (graphResult.graph.unresolvedLinks.length > 0) {
+        logger.warn(`  Unresolved: ${graphResult.graph.unresolvedLinks.length}`);
+      }
+
+      // Step 5: Package context
+      logger.info('Packaging context...');
+      const packageResult = packageContext(buildResult.root, graphResult.graph);
+      logger.info(`  Packets: ${packageResult.stats.totalPackets}`);
+      logger.info(`  Split documents: ${packageResult.stats.splitDocuments}`);
+      logger.info(`  Average packet size: ${packageResult.stats.averagePacketSize} words`);
+
+      // Step 6: Persist index graph
+      const cacheDir = join(env.LLMS_CACHE_DIR, repo.name);
+      const graphPath = join(cacheDir, 'index-graph.json');
+      await writeFile(graphPath, JSON.stringify(graphResult.graph, null, 2));
+      logger.info(`Index graph saved to ${graphPath}`);
+
+      // Step 7: Persist packets
+      const packetsPath = join(cacheDir, 'packets.json');
+      await writeFile(packetsPath, JSON.stringify(packageResult.packets, null, 2));
+      logger.info(`Packets saved to ${packetsPath}`);
+
       // Summary output
       console.log(`\n${repo.name}:`);
       console.log(`  Files: ${stats.successCount}/${stats.totalFiles}`);
       console.log(`  Words: ${stats.totalWordCount.toLocaleString()}`);
       console.log(`  Sections: ${stats.totalSections}`);
       console.log(`  IR: ${irPath}`);
+      console.log(`  Index Graph: ${graphPath} (${graphResult.graph.documentCount} docs, ${graphResult.graph.sectionCount} sections)`);
+      console.log(`  Packets: ${packetsPath} (${packageResult.stats.totalPackets} packets, ${packageResult.stats.splitDocuments} split)`);
 
     } catch (error) {
       if (error instanceof ThresholdExceededError) {
@@ -137,5 +169,8 @@ export async function generate(options: GenerateOptions): Promise<void> {
   }
 
   logger.info('Generate complete');
-  console.log(`\nGeneration complete. IR files available in ${env.LLMS_CACHE_DIR}/*/ir.json`);
+  console.log(`\nGeneration complete.`);
+  console.log(`  IR files: ${env.LLMS_CACHE_DIR}/*/ir.json`);
+  console.log(`  Index graphs: ${env.LLMS_CACHE_DIR}/*/index-graph.json`);
+  console.log(`  Packets: ${env.LLMS_CACHE_DIR}/*/packets.json`);
 }
