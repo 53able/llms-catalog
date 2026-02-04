@@ -1,0 +1,27 @@
+// Repository definition from repos.yaml
+export interface Repository {
+  name: string;
+  repo: string;
+  branch: string;
+  docs_path: string;
+  extractors: ('markdown' | 'typedoc' | 'openapi')[];
+  metadata?: {
+    description?: string;
+    website?: string;
+  };
+}
+
+// repos.yaml root structure
+export interface ReposConfig {
+  version: '1';
+  repositories: Repository[];
+}
+
+// Environment variable configuration
+export interface EnvConfig {
+  LLMS_MODEL: string;
+  LLMS_CONCURRENCY: number;
+  LLMS_MAX_SIZE: number;
+  LLMS_CACHE_DIR: string;
+  LLMS_OUTPUT_DIR: string;
+}
