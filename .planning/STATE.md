@@ -1,7 +1,7 @@
 # Project State: llms-catalog-generator
 
 **Status:** Active
-**Current Phase:** Phase 5 - Graceful Degradation (In Progress)
+**Current Phase:** Phase 6 - LLM Editor Integration (In Progress)
 **Last Updated:** 2026-02-05
 
 ## Project Reference
@@ -10,7 +10,7 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 
 **Core value:** Extractor が抽出した事実を、LLM が読みやすい形に変換する — LLM は編集者であり、事実の創作はしない
 
-**Current focus:** Phase 5 Plan 01 Complete - Minimal llms.txt output with category-grouped links
+**Current focus:** Phase 6 Plan 01 Complete - LLM client foundation with OpenAI integration
 
 ## Progress
 
@@ -20,12 +20,12 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Phase 2: Markdown Extraction | ✓ Complete | 2026-02-04 | 2026-02-04 |
 | Phase 3: Context Indexing | ✓ Complete | 2026-02-04 | 2026-02-05 |
 | Phase 4: Context Optimization | ✓ Complete | 2026-02-05 | 2026-02-05 |
-| Phase 5: Graceful Degradation | In Progress | 2026-02-05 | - |
-| Phase 6: LLM Editor Integration | Pending | - | - |
+| Phase 5: Graceful Degradation | ✓ Complete | 2026-02-05 | 2026-02-05 |
+| Phase 6: LLM Editor Integration | In Progress | 2026-02-05 | - |
 | Phase 7: Output Generation | Pending | - | - |
 | Phase 8: Quality Assurance & CI | Pending | - | - |
 
-**Progress:** ████████████░░░░░░░░ 12/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓, Phase 5: 1/1)
+**Progress:** █████████████░░░░░░░ 13/17 plans (Phase 1: 3/3 ✓, Phase 2: 4/4 ✓, Phase 3: 2/2 ✓, Phase 4: 2/2 ✓, Phase 5: 1/1 ✓, Phase 6: 1/2)
 
 ## Phase 1 Plans
 
@@ -63,6 +63,13 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | Plan | Status | Completed |
 |------|--------|-----------|
 | 05-01: Graceful Degradation (LLM-04) | ✓ Complete | 2026-02-05 |
+
+## Phase 6 Plans
+
+| Plan | Status | Completed |
+|------|--------|-----------|
+| 06-01: LLM Client Foundation | ✓ Complete | 2026-02-05 |
+| 06-02: Caching & Batch Processing | Pending | - |
 
 ## Phase 1 Requirements
 
@@ -113,17 +120,21 @@ See: .planning/PROJECT.md (updated 2026-02-04)
 | skip-llm-coerce | z.coerce.boolean() for LLMS_SKIP_LLM | Handles string env vars ("true", "1" → true) | 05-01 |
 | packet-title-desc | Packet titles as link descriptions | Redundant but provides minimal context | 05-01 |
 | category-sort-general | Category alphabetical sort, General last | User-friendly output organization | 05-01 |
+| gpt-4o-mini-default | gpt-4o-mini as default model | Balance of speed, cost, and quality | 06-01 |
+| json-schema-strict | JSON schema with strict: true | Guarantees LLM output structure | 06-01 |
+| prompt-versioning | PROMPT_VERSION for cache invalidation | Invalidate cache when prompts change | 06-01 |
+| gpt-tokenizer | gpt-tokenizer for token counting | Accurate token counts vs estimation | 06-01 |
 
 ## Active Work
 
-**Last completed:** 05-01-PLAN.md - Graceful Degradation
-- Commits: `fd4b41b`, `ca86cc7`, `b0188ec`
-- Files: src/output/llms-txt-writer.ts, src/output/index.ts, src/commands/generate.ts, src/types/config.ts, src/config/env.ts
+**Last completed:** 06-01-PLAN.md - LLM Client Foundation
+- Commits: `c77fc85`, `7085498`, `dc6c857`
+- Files: src/llm/types.ts, src/llm/schemas.ts, src/llm/prompts.ts, src/llm/client.ts, src/llm/index.ts
 
 ## Session Continuity
 
 Last session: 2026-02-05
-Stopped at: Completed 05-01-PLAN.md (Phase 5 Plan 01 Complete)
+Stopped at: Completed 06-01-PLAN.md (Phase 6 Plan 01 Complete)
 Resume file: None
 
 ## Blockers
@@ -132,14 +143,14 @@ None.
 
 ## Notes
 
-Phase 5 Plan 01 Complete! Graceful Degradation:
-- LLMS_SKIP_LLM env var added (default: false, used in Phase 6)
-- llms-txt-writer with category grouping and alphabetical sorting
-- Output: output/{repo}/llms.txt with category sections
-- React repo: 709 packets across 6 categories
-- Format: # Repo > desc ## Category - [title](path): title
+Phase 6 Plan 01 Complete! LLM Client Foundation:
+- OpenAI client with subtractive-only prompts
+- JSON schema structured output via response_format
+- gpt-tokenizer for accurate token counting
+- LLMClient.processPacket() with retry logic and exponential backoff
+- LLMS_API_KEY / OPENAI_API_KEY env vars for API authentication
 
-Phase 5 has only 1 plan. Ready for Phase 6: LLM Editor Integration.
+Ready for Phase 6 Plan 02: Caching & Batch Processing.
 
 ---
 *State updated: 2026-02-05*
