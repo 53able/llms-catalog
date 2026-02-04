@@ -37,4 +37,26 @@ export {
 } from './prompts.js';
 
 // Client
-export { LLMClient, createLLMClient, resolveApiKey } from './client.js';
+export {
+  LLMClient,
+  createLLMClient,
+  resolveApiKey,
+} from './client.js';
+
+// Cache
+export {
+  getCacheKey,
+  getCachePath,
+  loadLLMCache,
+  saveLLMCache,
+  getCachedOutput,
+  setCacheEntry,
+  getCacheStats,
+} from './cache.js';
+
+// Editor
+export {
+  LLMEditor,
+  createLLMEditor,
+  type CreateLLMEditorOptions,
+} from './editor.js';
